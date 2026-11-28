@@ -222,11 +222,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <p>
       MonAïo réunit les offres de ses sources et les trie. Il donne les raisons, par exemple les
       compétences demandées que vous avez ou l’expérience attendue. Aucune offre ne reçoit de note.
+      Deux offres reconnues comme semblables tiennent sur une carte, qui nomme l’autre source.
     </p>
     <p>
-      Quand deux offres sont reconnues comme semblables, elles tiennent sur une seule carte, qui nomme
-      l’autre source. Une offre trouvée ailleurs se repère à la main&nbsp;: MonAïo garde son titre,
-      l’entreprise, le lieu et le lien, jamais son texte.
+      Il lit aussi des offres à la source, sur des ATS. Un ATS est le logiciel avec lequel un
+      employeur publie ses offres et suit les candidatures. MonAïo en lit quatre, Greenhouse, Lever,
+      Ashby et Workable, pour les entreprises inscrites sur votre installation.
+    </p>
+    <p>
+      Pour une offre trouvée ailleurs, l’extension de navigateur lit la page en un clic. Vous
+      vérifiez, et elle rejoint vos mises de côté, avec le reste de votre recherche. Vous pouvez aussi
+      la saisir à la main. MonAïo garde son titre, l’entreprise, le lieu et le lien, jamais son texte.
     </p>
     {#snippet exemple()}
       <ul>
@@ -247,7 +253,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         <p class="mb-2 text-sm font-bold">Mises de côté</p>
         <p class="font-bold">{offreReperee.poste}</p>
         <p class={texteSecondaire}>{offreReperee.lieu}</p>
-        <p class="mt-2 text-sm">Repérée à la main sur la page carrière de l’entreprise</p>
+        <p class="mt-2 text-sm">Repérée avec l’extension sur la page carrière de l’entreprise</p>
       </div>
     {/snippet}
   </Besoin>
@@ -265,7 +271,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     </p>
     <p>
       Il faut un poste visé, une zone de recherche et, sur votre installation, un abonnement à une
-      liste d’entreprises. Sans elle, la vue reste vide. Elle ne sert pas à parcourir un annuaire.
+      liste d’entreprises. Sans cette liste, la vue reste vide. Ce n’est pas un annuaire à parcourir.
     </p>
     {#snippet exemple()}
       <ol>
@@ -283,18 +289,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <Besoin
     id="calendrier"
     titre="Le calendrier"
-    desordre="Un forum vu sur une affiche, un job dating reçu par e-mail, et des dates à recopier."
+    desordre="Les dates des forums et des job datings arrivent par des affiches et des e-mails, et il faut les recopier."
     legende="deux événements à venir"
   >
     <p>
       Le calendrier montre les événements emploi à venir dans vos zones de recherche, et ceux à
-      distance. Ils viennent de France Travail, et votre installation a besoin d’identifiants France
-      Travail pour les recevoir. Vous indiquez ceux auxquels vous participez, et un
-      lien iCal reprend ces participations.
+      distance. Ils viennent de France Travail. Pour les recevoir, votre installation a besoin
+      d’identifiants fournis par ce service.
     </p>
     <p>
-      Vos entretiens datés se lisent dans la liste «&nbsp;À faire&nbsp;»&nbsp;; ils ne sont ni dans
-      le calendrier ni dans le lien iCal.
+      Pour suivre vos participations, MonAïo est compatible avec Google Agenda et les autres agendas
+      qui gèrent le protocole iCal. Vos entretiens datés restent dans la liste «&nbsp;À faire&nbsp;»,
+      hors du calendrier.
     </p>
     {#snippet exemple()}
       <ul>

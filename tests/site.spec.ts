@@ -215,8 +215,26 @@ test.describe("l’Accueil en texte, sans JavaScript", () => {
 
   test("garde les entretiens hors du calendrier", async ({ page }) => {
     await expect(region(page, "Le calendrier")).toContainText(
-      "ils ne sont ni dans le calendrier ni dans le lien iCal",
+      "Vos entretiens datés restent dans la liste « À faire », hors du calendrier.",
     );
+  });
+
+  test("dit en bref avec quels agendas le calendrier est compatible", async ({ page }) => {
+    await expect(region(page, "Le calendrier")).toContainText(
+      "compatible avec Google Agenda et les autres agendas qui gèrent le protocole iCal",
+    );
+  });
+
+  test("explique ce qu’est un ATS, où les offres se lisent à la source", async ({ page }) => {
+    const offres = region(page, "Les offres");
+    await expect(offres).toContainText("à la source, sur des ATS");
+    await expect(offres).toContainText(
+      "le logiciel avec lequel un employeur publie ses offres et suit les candidatures",
+    );
+  });
+
+  test("présente l’extension, qui réunit aussi les offres trouvées ailleurs", async ({ page }) => {
+    await expect(region(page, "Les offres")).toContainText("extension de navigateur");
   });
 
   test("présente les gestes des structures comme des pistes", async ({ page }) => {
