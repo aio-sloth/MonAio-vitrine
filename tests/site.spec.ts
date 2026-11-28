@@ -233,7 +233,7 @@ test.describe("l’Accueil en texte, sans JavaScript", () => {
     await expect(offres).toContainText(
       "le logiciel avec lequel un employeur publie ses offres et suit les candidatures",
     );
-    await expect(offres).toContainText("MonAïo se démarque en allant y lire les offres, à la source.");
+    await expect(offres).toContainText("MonAïo va y lire les offres, directement à la source.");
   });
 
   test("présente l’extension, qui réunit aussi les offres trouvées ailleurs", async ({ page }) => {

@@ -225,7 +225,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       </h4>
       <p>
         Un ATS est le logiciel avec lequel un employeur publie ses offres et suit les candidatures.
-        <strong>MonAïo se démarque en allant y lire les offres, à la source.</strong>
+        <strong>MonAïo va y lire les offres, directement à la source.</strong>
       </p>
       <p class="text-base text-soft">
         Il en lit quatre, Greenhouse, Lever, Ashby et Workable, pour les entreprises inscrites sur
