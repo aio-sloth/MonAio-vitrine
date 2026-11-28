@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Mateo NICOUD
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Prototypes jetables : hors de l historique du dépôt du site (#690).
+prototype-*/
+# Captures d essais : elles ne se publient pas.
+captures-706/
+# Documents de travail locaux : ils n'entrent pas dans l'historique.
+/CLAUDE.md
+/alignement-722.md
+/brouillons-722/
+/.claude/
+# Générés.
+node_modules/
+/.svelte-kit/
+/build/
+/test-results/
+/playwright-report/

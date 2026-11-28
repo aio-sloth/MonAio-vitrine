@@ -1,0 +1,73 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Mateo NICOUD
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+/* Police servie par le site, jamais par un CDN : aucune requête ne part
+   vers un tiers. */
+@import "@fontsource-variable/figtree/wght.css" layer(base);
+
+@import "tailwindcss";
+
+@theme {
+  /* Recopiés du produit (`frontend/src/app.css`). La framboise ne marque
+     que l'action principale, l'onglet courant, le contour de focus et
+     Aïo : un lien reste blanc. */
+  --color-surface: #ffffff;
+  --color-ink: #0f1319;
+  --color-accent: #d92a63;
+  --color-accent-strong: #b8204f;
+  --color-accent-soft: #fde8ef;
+  --radius-control: 0.5rem;
+  --font-sans:
+    "Figtree Variable", ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+  /* Propres au site, sur fond sombre : le texte secondaire et le halo. */
+  --color-soft: #c3c9d2;
+  --color-halo: #3a1730;
+  --color-halo-edge: #1a1220;
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-surface);
+    color-scheme: dark;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2 {
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    text-wrap: balance;
+  }
+}
+
+/* Le fond Halo : un halo prune diffus du côté de la scène, à droite sur
+   ordinateur, en bas sur écran étroit. Il couvre aussi la navigation,
+   sans limite visible. */
+@utility halo {
+  background: radial-gradient(
+      100% 55% at 50% 78%,
+      var(--color-halo) 0%,
+      var(--color-halo-edge) 48%,
+      transparent 80%
+    )
+    no-repeat;
+
+  @media (width >= 56.25rem) {
+    background-image: radial-gradient(
+      90% 70% at 74% 50%,
+      var(--color-halo) 0%,
+      var(--color-halo-edge) 42%,
+      transparent 78%
+    );
+  }
+}
