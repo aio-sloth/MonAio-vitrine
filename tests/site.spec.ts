@@ -225,12 +225,15 @@ test.describe("l’Accueil en texte, sans JavaScript", () => {
     );
   });
 
-  test("explique ce qu’est un ATS, où les offres se lisent à la source", async ({ page }) => {
+  test("appuie sur les ATS, une source peu connue où MonAïo lit les offres", async ({ page }) => {
     const offres = region(page, "Les offres");
-    await expect(offres).toContainText("à la source, sur des ATS");
+    await expect(
+      offres.getByRole("heading", { level: 4, name: "Les ATS, une source que peu de gens connaissent" }),
+    ).toBeVisible();
     await expect(offres).toContainText(
       "le logiciel avec lequel un employeur publie ses offres et suit les candidatures",
     );
+    await expect(offres).toContainText("MonAïo se démarque en allant y lire les offres, à la source.");
   });
 
   test("présente l’extension, qui réunit aussi les offres trouvées ailleurs", async ({ page }) => {

@@ -219,15 +219,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     desordre="Plusieurs sites à relire, la même offre croisée deux fois, et celles qu’on voulait garder perdues dans des onglets."
     legende="deux offres triées et une offre repérée"
   >
+    <div class="flex flex-col gap-2 border-l-4 border-surface pl-4">
+      <h4 class="text-xl font-extrabold tracking-tight">
+        Les ATS, une source que peu de gens connaissent
+      </h4>
+      <p>
+        Un ATS est le logiciel avec lequel un employeur publie ses offres et suit les candidatures.
+        <strong>MonAïo se démarque en allant y lire les offres, à la source.</strong>
+      </p>
+      <p class="text-base text-soft">
+        Il en lit quatre, Greenhouse, Lever, Ashby et Workable, pour les entreprises inscrites sur
+        votre installation.
+      </p>
+    </div>
     <p>
       MonAïo réunit les offres de ses sources et les trie. Il donne les raisons, par exemple les
       compétences demandées que vous avez ou l’expérience attendue. Aucune offre ne reçoit de note.
       Deux offres reconnues comme semblables tiennent sur une carte, qui nomme l’autre source.
-    </p>
-    <p>
-      Il lit aussi des offres à la source, sur des ATS. Un ATS est le logiciel avec lequel un
-      employeur publie ses offres et suit les candidatures. MonAïo en lit quatre, Greenhouse, Lever,
-      Ashby et Workable, pour les entreprises inscrites sur votre installation.
     </p>
     <p>
       Pour une offre trouvée ailleurs, l’extension de navigateur lit la page en un clic. Vous
