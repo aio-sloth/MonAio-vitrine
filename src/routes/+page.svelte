@@ -19,7 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       canal: "Relation",
       etat: "En entretien",
       suite: "Entretien le 1er décembre à 14 h 30",
-      note: "Note : préparer deux exemples de sites.",
+      note: "Note\u00a0: préparer deux exemples de sites.",
     },
     {
       poste: "Développeuse web",
@@ -56,19 +56,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       lieu: "Studio Marmotte, Villeurbanne",
       raisons: ["2 des 4 compétences demandées", "1 an d’expérience demandé"],
     },
-    {
-      poste: "Intégratrice web",
-      lieu: "Studio Aubépine, Lyon",
-      raisons: [],
-      origine: "Repérée à la main sur la page carrière de l’entreprise",
-    },
   ];
+
+  // Elle n'entre pas dans le tri : elle rejoint les offres mises de côté.
+  const offreReperee = { poste: "Intégratrice web", lieu: "Studio Aubépine, Lyon" };
 
   const entreprises = [
     { nom: "Atelier Girouette", effectif: "20 à 49 salariés", commune: "Lyon" },
     { nom: "Studio Marmotte", effectif: "10 à 19 salariés", commune: "Villeurbanne" },
     { nom: "Pixels du Belvédère", effectif: "6 à 9 salariés", commune: "Lyon" },
   ];
+
+  // Le libellé de secteur tel que le produit l'affiche.
+  const SECTEUR =
+    "Télécommunications, programmation informatique, conseil, infrastructure informatique";
 
   const evenements = [
     {
@@ -95,7 +96,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
   const lien = "text-surface underline underline-offset-4";
   const rangee = "border-b border-ink/10 px-4 py-3 last:border-b-0 md:px-5";
-  const second = "text-sm text-ink/75";
+  const texteSecondaire = "text-sm text-ink/75";
   const pastille = "rounded-full border border-ink/25 px-3 py-0.5 text-sm font-semibold";
 </script>
 
@@ -157,9 +158,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
               <span class="font-bold">{c.poste}</span>
               <span class={pastille}>{c.etat}</span>
             </div>
-            <p class={second}>{c.entreprise}. {c.canal}.</p>
+            <p class={texteSecondaire}>{c.entreprise}. {c.canal}.</p>
             <p class="text-sm font-semibold">{c.suite}</p>
-            {#if c.note}<p class={second}>{c.note}</p>{/if}
+            {#if c.note}<p class={texteSecondaire}>{c.note}</p>{/if}
           </li>
         {/each}
       </ul>
@@ -178,25 +179,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       Votre CV de départ ne change pas.
     </p>
     <p>
-      Quand vous indiquez avoir candidaté, la candidature garde le CV tel qu’il est parti, à relire ou
-      à télécharger en PDF.
+      Quand vous indiquez avoir candidaté avec ce CV adapté, la candidature le garde tel qu’il est
+      parti, à relire ou à télécharger en PDF.
     </p>
     {#snippet exemple()}
-      <p class="{rangee} {second}">Pour Studio Marmotte, candidature spontanée</p>
+      <p class="{rangee} {texteSecondaire}">Pour Studio Marmotte, candidature spontanée</p>
       <dl>
         <div class={rangee}>
-          <dt class={second}>Titre affiché sous le nom</dt>
+          <dt class={texteSecondaire}>Titre affiché sous le nom</dt>
           <dd class="font-bold">Intégratrice web</dd>
         </div>
         <div class={rangee}>
-          <dt class={second}>Expériences</dt>
+          <dt class={texteSecondaire}>Expériences</dt>
           <dd>
             <span class="block font-semibold">Cheffe de projet, montrée</span>
             <span class="block text-ink/75">Vendeuse, masquée sur ce CV</span>
           </dd>
         </div>
         <div class={rangee}>
-          <dt class={second}>Points marquants, dans le nouvel ordre</dt>
+          <dt class={texteSecondaire}>Points marquants, dans le nouvel ordre</dt>
           <dd>
             <ol class="list-decimal pl-5">
               <li>Intégration de pages en HTML et CSS.</li>
@@ -205,7 +206,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           </dd>
         </div>
         <div class={rangee}>
-          <dt class={second}>Compétences choisies</dt>
+          <dt class={texteSecondaire}>Compétences choisies</dt>
           <dd>HTML, CSS, JavaScript</dd>
         </div>
       </dl>
@@ -216,7 +217,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     id="offres"
     titre="Les offres"
     desordre="Plusieurs sites à relire, la même offre croisée deux fois, et celles qu’on voulait garder perdues dans des onglets."
-    legende="trois offres et leurs raisons"
+    legende="deux offres triées et une offre repérée"
   >
     <p>
       MonAïo réunit les offres de ses sources et les trie. Il donne les raisons, par exemple les
@@ -232,18 +233,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         {#each offres as o (o.lieu)}
           <li class={rangee}>
             <p class="font-bold">{o.poste}</p>
-            <p class={second}>{o.lieu}</p>
-            {#if o.raisons.length}
-              <ul class="mt-2 flex flex-wrap gap-2">
-                {#each o.raisons as raison (raison)}
-                  <li class={pastille}>{raison}</li>
-                {/each}
-              </ul>
-            {/if}
+            <p class={texteSecondaire}>{o.lieu}</p>
+            <ul class="mt-2 flex flex-wrap gap-2">
+              {#each o.raisons as raison (raison)}
+                <li class={pastille}>{raison}</li>
+              {/each}
+            </ul>
             {#if o.origine}<p class="mt-2 text-sm">{o.origine}</p>{/if}
           </li>
         {/each}
       </ul>
+      <div class="border-t-4 border-ink/10 px-4 py-3 md:px-5">
+        <p class="mb-2 text-sm font-bold">Mises de côté</p>
+        <p class="font-bold">{offreReperee.poste}</p>
+        <p class={texteSecondaire}>{offreReperee.lieu}</p>
+        <p class="mt-2 text-sm">Repérée à la main sur la page carrière de l’entreprise</p>
+      </div>
     {/snippet}
   </Besoin>
 
@@ -260,15 +265,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     </p>
     <p>
       Il faut un poste visé, une zone de recherche et, sur votre installation, un abonnement à une
-      liste d’entreprises. Cette vue ne sert pas à parcourir un annuaire.
+      liste d’entreprises. Sans elle, la vue reste vide. Elle ne sert pas à parcourir un annuaire.
     </p>
     {#snippet exemple()}
       <ol>
         {#each entreprises as e (e.nom)}
           <li class={rangee}>
             <p class="font-bold">{e.nom}</p>
-            <p class="text-sm">Programmation informatique, {e.effectif}, {e.commune}</p>
-            <p class={second}>Apportée par la «&nbsp;Liste d’exemple&nbsp;»</p>
+            <p class="text-sm">{SECTEUR}, {e.effectif}, {e.commune}</p>
+            <p class={texteSecondaire}>Apportée par la «&nbsp;Liste d’exemple&nbsp;»</p>
           </li>
         {/each}
       </ol>
@@ -283,7 +288,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   >
     <p>
       Le calendrier montre les événements emploi à venir dans vos zones de recherche, et ceux à
-      distance. Ils viennent de France Travail. Vous indiquez ceux auxquels vous participez, et un
+      distance. Ils viennent de France Travail, et votre installation a besoin d’identifiants France
+      Travail pour les recevoir. Vous indiquez ceux auxquels vous participez, et un
       lien iCal reprend ces participations.
     </p>
     <p>
@@ -344,8 +350,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       un candidat à son conseiller.
     </li>
     <li>
-      <strong class="text-surface">La relecture du CV</strong> par le conseiller. La copie qu’il
-      reçoit ne reprend pas encore le CV que le candidat a saisi.
+      <strong class="text-surface">La relecture du CV</strong> par le conseiller. Elle dépend du rattachement,
+      et la copie à partager ne reprend pas encore le CV que le candidat a saisi.
     </li>
     <li>
       <strong class="text-surface">Le statut de recherche et l’accompagnement.</strong> Aucun écran ne
@@ -384,7 +390,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <Section id="heberger" titre="Héberger ou contribuer">
   <p class="text-surface">On pourra l’héberger soi-même.</p>
   <p>
-    Le code du produit n’est pas encore public. Pour héberger une instance ou contribuer, écrivez à
+    Le code du produit n’est pas encore public. Pour parler d’une future installation ou d’une
+    contribution, écrivez à
     <a href="mailto:{ADRESSE}" class={lien}>{ADRESSE}</a>. Le code de ce site est sous licence AGPL
     (<a href="{resolve('/mentions-legales')}/" class={lien}>voir les licences</a>).
   </p>

@@ -208,6 +208,11 @@ test.describe("l’Accueil en texte, sans JavaScript", () => {
     }
   });
 
+  test("range l’offre repérée avec les mises de côté, hors du tri", async ({ page }) => {
+    const exemple = region(page, "Les offres").getByRole("figure");
+    await expect(exemple).toContainText(/Mises de côté.*Studio Aubépine/s);
+  });
+
   test("garde les entretiens hors du calendrier", async ({ page }) => {
     await expect(region(page, "Le calendrier")).toContainText(
       "ils ne sont ni dans le calendrier ni dans le lien iCal",
@@ -290,8 +295,9 @@ test.describe("l’Accueil en texte, sans JavaScript", () => {
 
 test("n’écrit ni mot écarté, ni ancien nom, ni chiffre de gain", async ({ page }) => {
   for (const { chemin } of PAGES) {
-    await page.goto(chemin);
-    const html = await page.content();
+    // Tout ce qui est livré dans la page, adresses des liens comprises.
+    const reponse = await page.goto(chemin);
+    const html = await reponse!.text();
     const texte = await page.locator("body").innerText();
     expect(html, chemin).not.toMatch(/tilio|aio-softs/i);
     expect(texte, chemin).not.toMatch(/organisme|annonce|%|fois plus|gain de temps|chaînon manquant/i);

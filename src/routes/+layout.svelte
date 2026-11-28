@@ -13,6 +13,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
   let { children } = $props();
 
+  const accueil = $derived(page.route.id === "/");
+
   const lien = "inline-flex min-h-11 items-center border-b-2 border-transparent font-semibold";
 </script>
 
@@ -22,7 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <nav aria-label="Principale" class="flex gap-5">
       <a
         href={resolve("/")}
-        aria-current={page.route.id === "/" ? "page" : undefined}
+        aria-current={accueil ? "page" : undefined}
         class="{lien} aria-[current=page]:border-accent">Accueil</a
       >
       <a href={GITHUB} class={lien}>GitHub</a>
@@ -37,10 +39,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <span class="flex items-center gap-3">
       <!-- Sur l'Accueil, la signature porte Aïo et le lien vers
            l'organisation. -->
-      {#if page.route.id === "/"}<Aio class="w-10" />{/if}
+      {#if accueil}<Aio class="w-10" />{/if}
       Publié par {EDITEUR}
     </span>
-    {#if page.route.id === "/"}
+    {#if accueil}
       <a href={GITHUB} class="inline-flex min-h-11 items-center underline underline-offset-4"
         >L’organisation aio-sloth sur GitHub</a
       >
