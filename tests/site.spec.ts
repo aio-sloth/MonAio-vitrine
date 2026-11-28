@@ -29,8 +29,8 @@ const premierEcran = (page: Page) => [
   ),
   page.getByText("En développement. Logiciel libre indépendant."),
   page.getByText("Le code n’est pas encore public."),
-  page.getByRole("link", { name: "Parler de vos besoins" }),
-  page.getByText("contact@monaio.fr", { exact: true }),
+  page.getByRole("link", { name: "Parler de vos besoins" }).first(),
+  page.getByText("contact@monaio.fr", { exact: true }).first(),
 ];
 
 for (const taille of [
@@ -54,8 +54,12 @@ test("le titre garde ses deux-points sur la ligne du mot qui précède", async (
 
 test("« Parler de vos besoins » prépare un message vers l’adresse affichée", async ({ page }) => {
   await page.goto("/");
-  const lien = page.getByRole("link", { name: "Parler de vos besoins" });
-  const adresse = new URL((await lien.getAttribute("href")) ?? "");
+  const liens = await page.getByRole("link", { name: "Parler de vos besoins" }).all();
+  // Au premier écran, à la section des structures et au contact.
+  expect(liens).toHaveLength(3);
+  const cibles = await Promise.all(liens.map((lien) => lien.getAttribute("href")));
+  expect(new Set(cibles).size).toBe(1);
+  const adresse = new URL(cibles[0] ?? "");
   expect(adresse.protocol).toBe("mailto:");
   expect(adresse.pathname).toBe("contact@monaio.fr");
   expect(adresse.searchParams.get("subject")).toBe("Parler de nos besoins");
@@ -161,6 +165,143 @@ for (const { chemin, titre } of PAGES) {
     }
   });
 }
+
+// L'Accueil en texte (#707) : ses sections, dans l'ordre de #183.
+const SECTIONS = [
+  "Ce que MonAïo réunit",
+  "Pour les structures et les écoles",
+  "L’accès",
+  "En cours",
+  "Les principes et les sources",
+  "Héberger ou contribuer",
+  "Contact",
+];
+const BESOINS = [
+  "Le suivi des candidatures",
+  "Le CV",
+  "Les offres",
+  "Les entreprises",
+  "Le calendrier",
+];
+
+const region = (page: Page, nom: string) => page.getByRole("region", { name: nom, exact: true });
+
+test.describe("l’Accueil en texte, sans JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/");
+  });
+
+  test("range ses sections dans l’ordre, chacune lisible par son titre", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText(SECTIONS);
+    for (const nom of SECTIONS) {
+      await expect(region(page, nom)).toBeVisible();
+    }
+  });
+
+  test("raconte les cinq besoins, chacun avec un exemple annoncé comme fictif", async ({ page }) => {
+    const besoins = region(page, "Ce que MonAïo réunit");
+    await expect(besoins.getByRole("heading", { level: 3 })).toHaveText(BESOINS);
+    for (const nom of BESOINS) {
+      const besoin = region(page, nom);
+      await expect(besoin.getByRole("figure", { name: /^Exemple fictif/ })).toBeVisible();
+    }
+  });
+
+  test("garde les entretiens hors du calendrier", async ({ page }) => {
+    await expect(region(page, "Le calendrier")).toContainText(
+      "ils ne sont ni dans le calendrier ni dans le lien iCal",
+    );
+  });
+
+  test("présente les gestes des structures comme des pistes", async ({ page }) => {
+    const structures = region(page, "Pour les structures et les écoles");
+    await expect(structures).toContainText(
+      "Trouver les entreprises à contacter ou à inviter, voir ce qu’elles recrutent, marquer les partenaires : rien de cela n’existe encore. Le projet cherche des structures et des écoles pour le construire avec elles.",
+    );
+    await expect(structures.getByRole("link", { name: "Parler de vos besoins" })).toBeVisible();
+  });
+
+  test("dit comment on accèdera à MonAïo et ce qu’il coûte", async ({ page }) => {
+    const acces = region(page, "L’accès");
+    await expect(acces).toContainText(
+      "MonAïo est en développement. L’accès passera par une structure qui vous accompagne, ou par votre propre installation.",
+    );
+    await expect(acces).toContainText(
+      "Gratuit pour les personnes qui cherchent un emploi. Logiciel libre, sans version payante réservée.",
+    );
+  });
+
+  test("range sans date dans « En cours » ce qui ne marche pas encore", async ({ page }) => {
+    const enCours = region(page, "En cours");
+    await expect(enCours.getByRole("listitem")).toContainText([
+      "rattachement au conseiller",
+      "relecture du CV",
+      "statut de recherche",
+    ]);
+    await expect(enCours.getByRole("listitem")).toHaveCount(3);
+    expect(await enCours.innerText()).not.toMatch(
+      /\d|janvier|février|mars|avril|mai\b|juin|juillet|août|septembre|octobre|novembre|décembre|bientôt/i,
+    );
+  });
+
+  test("dit ses principes, sans faire passer le statut de recherche pour disponible", async ({
+    page,
+  }) => {
+    const principes = region(page, "Les principes et les sources");
+    const [donnees] = await principes.getByRole("listitem").allInnerTexts();
+    expect(donnees).toContain(
+      "Les données du candidat ne sont pas vendues, ses données personnelles ne quittent pas l’instance, et la structure ne verra que le statut de recherche qu’elle tiendra et ce que le candidat lui adressera.",
+    );
+    expect(donnees).toContain("Le statut de recherche est en cours.");
+    await expect(principes).toContainText("Le serveur ne scrape jamais");
+    await expect(principes).toContainText("sans open core");
+    await expect(
+      principes.getByRole("list", { name: "Les sources que MonAïo sait lire" }).getByRole("listitem"),
+    ).toHaveText([
+      "France Travail",
+      "Greenhouse",
+      "Lever",
+      "Ashby",
+      "Workable",
+      "Choisir le service public",
+      "BPCE",
+    ]);
+  });
+
+  test("dit où en est le code et comment écrire", async ({ page }) => {
+    const heberger = region(page, "Héberger ou contribuer");
+    await expect(heberger).toContainText("On pourra l’héberger soi-même.");
+    await expect(heberger).toContainText("Le code du produit n’est pas encore public.");
+    await expect(heberger.getByRole("link", { name: "contact@monaio.fr" })).toBeVisible();
+  });
+
+  test("finit sur le contact, la signature et les mentions légales", async ({ page }) => {
+    const contact = region(page, "Contact");
+    await expect(contact.getByRole("link", { name: "Parler de vos besoins" })).toBeVisible();
+    await expect(contact.getByText("contact@monaio.fr", { exact: true })).toBeVisible();
+    const pied = page.getByRole("contentinfo");
+    await expect(pied).toContainText("Publié par Matéo Nicoud");
+    await expect(
+      pied.getByRole("link", { name: "L’organisation aio-sloth sur GitHub" }),
+    ).toHaveAttribute("href", "https://github.com/aio-sloth");
+  });
+});
+
+test("n’écrit ni mot écarté, ni ancien nom, ni chiffre de gain", async ({ page }) => {
+  for (const { chemin } of PAGES) {
+    await page.goto(chemin);
+    const html = await page.content();
+    const texte = await page.locator("body").innerText();
+    expect(html, chemin).not.toMatch(/tilio|aio-softs/i);
+    expect(texte, chemin).not.toMatch(/organisme|annonce|%|fois plus|gain de temps|chaînon manquant/i);
+  }
+});
+
+test("les mentions légales ne reprennent pas la signature de l’Accueil", async ({ page }) => {
+  await page.goto("/mentions-legales/");
+  await expect(page.getByRole("link", { name: "L’organisation aio-sloth sur GitHub" })).toHaveCount(0);
+});
 
 test.describe("sans JavaScript", () => {
   test.use({ javaScriptEnabled: false });

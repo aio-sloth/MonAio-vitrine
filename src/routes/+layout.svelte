@@ -8,6 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   import "../app.css";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import Aio from "#lib/Aio.svelte";
   import { EDITEUR, GITHUB } from "#lib/contact.js";
 
   let { children } = $props();
@@ -33,7 +34,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   </main>
 
   <footer class="flex flex-wrap items-center justify-between gap-x-5 py-3 text-sm text-soft">
-    <span>Publié par {EDITEUR}</span>
+    <span class="flex items-center gap-3">
+      <!-- Sur l'Accueil, la signature porte Aïo et le lien vers
+           l'organisation. -->
+      {#if page.route.id === "/"}<Aio class="w-10" />{/if}
+      Publié par {EDITEUR}
+    </span>
+    {#if page.route.id === "/"}
+      <a href={GITHUB} class="inline-flex min-h-11 items-center underline underline-offset-4"
+        >L’organisation aio-sloth sur GitHub</a
+      >
+    {/if}
     <a href="{resolve('/mentions-legales')}/" class="inline-flex min-h-11 items-center underline underline-offset-4">Mentions légales</a>
   </footer>
 </div>

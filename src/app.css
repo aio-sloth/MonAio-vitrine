@@ -37,6 +37,10 @@
     color-scheme: dark;
   }
 
+  p {
+    text-wrap: pretty;
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-accent);
     outline-offset: 3px;
@@ -52,10 +56,11 @@
 
 /* Le fond Halo : un halo prune diffus du côté de la scène, à droite sur
    ordinateur, en bas sur écran étroit. Il couvre aussi la navigation,
-   sans limite visible. */
+   sans limite visible. Ses mesures verticales suivent la fenêtre, pour
+   qu'il reste au premier écran quelle que soit la longueur de la page. */
 @utility halo {
   background: radial-gradient(
-      100% 55% at 50% 78%,
+      100% 55svh at 50% 78svh,
       var(--color-halo) 0%,
       var(--color-halo-edge) 48%,
       transparent 80%
@@ -64,7 +69,7 @@
 
   @media (width >= 56.25rem) {
     background-image: radial-gradient(
-      90% 70% at 74% 50%,
+      90% 70svh at 74% 50svh,
       var(--color-halo) 0%,
       var(--color-halo-edge) 42%,
       transparent 78%
