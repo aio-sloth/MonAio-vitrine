@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   import "../app.css";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import { GITHUB } from "#lib/contact.js";
+  import { EDITEUR, GITHUB } from "#lib/contact.js";
 
   let { children } = $props();
 
@@ -32,7 +32,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     {@render children()}
   </main>
 
-  <footer class="py-3 text-sm text-soft">
+  <footer class="flex flex-wrap items-center justify-between gap-x-5 py-3 text-sm text-soft">
+    <span>Publié par {EDITEUR}</span>
     <a href="{resolve('/mentions-legales')}/" class="inline-flex min-h-11 items-center underline underline-offset-4">Mentions légales</a>
   </footer>
 </div>

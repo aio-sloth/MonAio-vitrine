@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+export const EDITEUR = "Matéo Nicoud";
 export const ADRESSE = "contact@monaio.fr";
 export const GITHUB = "https://github.com/aio-sloth";
 

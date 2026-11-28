@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import { ADRESSE } from "#lib/contact.js";
+  import { ADRESSE, EDITEUR } from "#lib/contact.js";
 </script>
 
 <svelte:head>
@@ -18,11 +18,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <h1 class="text-[clamp(2rem,4vw,3rem)] leading-tight">Mentions légales</h1>
 
   <h2>Éditeur</h2>
-  <p>
-    Le mainteneur du dépôt GitHub MonAïo publie ce site à titre non professionnel. Il reste anonyme,
-    comme le permet l’<span class="whitespace-nowrap">article 1-1</span>, II, de la loi n°&nbsp;2004-575 du
-    21 juin 2004 pour la confiance dans l’économie numérique.
-  </p>
+  <p>{EDITEUR} publie ce site à titre non professionnel.</p>
+  <p>Direction de la publication&nbsp;: {EDITEUR}.</p>
   <p>
     Contact&nbsp;:
     <a href="mailto:{ADRESSE}" class="text-surface underline underline-offset-4">{ADRESSE}</a>

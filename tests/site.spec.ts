@@ -68,7 +68,8 @@ test("les mentions légales disent qui édite et qui héberge", async ({ page })
   await page.goto("/");
   await page.getByRole("link", { name: "Mentions légales" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Éditeur" })).toBeVisible();
-  await expect(page.getByText("à titre non professionnel")).toBeVisible();
+  await expect(page.getByText("Matéo Nicoud publie ce site à titre non professionnel.")).toBeVisible();
+  await expect(page.getByText("Direction de la publication : Matéo Nicoud.")).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Hébergeur" })).toBeVisible();
   await expect(page.getByText("GitHub, Inc.")).toBeVisible();
   await expect(page.getByText("88 Colin P. Kelly Jr. St.")).toBeVisible();
@@ -87,6 +88,7 @@ for (const { chemin, titre } of PAGES) {
         "https://github.com/aio-sloth",
       );
       await expect(page.getByRole("link", { name: "Mentions légales" })).toBeVisible();
+      await expect(page.getByRole("contentinfo")).toContainText("Publié par Matéo Nicoud");
     });
 
     test("n’appelle aucun tiers et ne dépose aucun cookie", async ({ page, context, baseURL }) => {
@@ -159,23 +161,6 @@ for (const { chemin, titre } of PAGES) {
     }
   });
 }
-
-test("aucun fichier servi ne porte d’en-tête de licence nominatif", async ({ page }) => {
-  // L’éditeur reste anonyme : les en-têtes SPDX restent dans le dépôt.
-  const textes: Promise<string>[] = [];
-  page.on("response", (reponse) => {
-    if (!/\.(woff2|txt)$/.test(reponse.url())) textes.push(reponse.text());
-  });
-  for (const { chemin } of PAGES) {
-    await page.goto(chemin, { waitUntil: "networkidle" });
-  }
-  const servis = await Promise.all(textes);
-  const icone = await (await page.request.get("/favicon.svg")).text();
-  expect(servis.length).toBeGreaterThanOrEqual(PAGES.length);
-  for (const texte of [...servis, icone]) {
-    expect(texte).not.toContain("SPDX-FileCopyrightText");
-  }
-});
 
 test.describe("sans JavaScript", () => {
   test.use({ javaScriptEnabled: false });

@@ -27,7 +27,7 @@ Les tests observent le site construit tel qu'un visiteur le reçoit.
 ## Ce que le site s'interdit
 
 Aucune requête vers un autre serveur, aucun cookie, aucune statistique,
-aucun formulaire. Aucun fichier servi ne nomme une personne.
+aucun formulaire.
 
 ## Contribuer
 

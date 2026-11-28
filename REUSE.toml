@@ -9,8 +9,7 @@ path = ["package.json", "package-lock.json", "tsconfig.json"]
 SPDX-FileCopyrightText = "2026 Mateo NICOUD"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
-# Servis tels quels au visiteur : l'éditeur du site reste anonyme, aucun
-# fichier servi ne nomme une personne.
+# Servis tels quels : un en-tête partirait chez chaque visiteur.
 [[annotations]]
 path = ["src/app.html", "static/favicon.svg"]
 SPDX-FileCopyrightText = "2026 Mateo NICOUD"
