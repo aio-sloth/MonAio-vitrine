@@ -292,9 +292,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       d’identifiants fournis par ce service.
     </p>
     <p>
-      Pour suivre vos participations, MonAïo est compatible avec Google Agenda et les autres agendas
-      qui gèrent le protocole iCal. Vos entretiens datés restent dans la liste «&nbsp;À faire&nbsp;»,
-      hors du calendrier.
+      Un lien iCal permet de suivre vos participations dans votre agenda, par exemple Nextcloud. Vos
+      entretiens datés restent dans la liste «&nbsp;À faire&nbsp;», hors du calendrier.
     </p>
     {#snippet exemple()}
       <ul>

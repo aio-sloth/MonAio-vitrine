@@ -223,9 +223,9 @@ test.describe("l’Accueil en texte, sans JavaScript", () => {
     );
   });
 
-  test("dit en bref avec quels agendas le calendrier est compatible", async ({ page }) => {
+  test("dit en bref comment suivre ses participations dans son agenda", async ({ page }) => {
     await expect(region(page, "Le calendrier")).toContainText(
-      "compatible avec Google Agenda et les autres agendas qui gèrent le protocole iCal",
+      "Un lien iCal permet de suivre vos participations dans votre agenda, par exemple Nextcloud.",
     );
   });
 
