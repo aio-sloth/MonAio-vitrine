@@ -20,3 +20,9 @@ SPDX-License-Identifier = "AGPL-3.0-or-later"
 path = "static/licences/figtree-OFL.txt"
 SPDX-FileCopyrightText = "2022 The Figtree Project Authors"
 SPDX-License-Identifier = "OFL-1.1"
+
+# La licence de three.js, que la scène en 3D embarque.
+[[annotations]]
+path = "static/licences/three-MIT.txt"
+SPDX-FileCopyrightText = "2010-2026 three.js authors"
+SPDX-License-Identifier = "MIT"

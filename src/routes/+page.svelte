@@ -10,39 +10,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   import Besoin from "#lib/accueil/Besoin.svelte";
   import Contacter from "#lib/Contacter.svelte";
   import Section from "#lib/accueil/Section.svelte";
+  import { CANDIDATURES } from "#lib/accueil/candidatures.js";
   import { ADRESSE } from "#lib/contact.js";
-
-  const candidatures = [
-    {
-      poste: "Intégratrice web",
-      entreprise: "Brasserie du Cadran",
-      canal: "Relation",
-      etat: "En entretien",
-      suite: "Entretien le 1er décembre à 14 h 30",
-      note: "Note\u00a0: préparer deux exemples de sites.",
-    },
-    {
-      poste: "Développeuse web",
-      entreprise: "Fonderie des Alizés",
-      canal: "Candidature spontanée",
-      etat: "Envoyée",
-      suite: "À relancer depuis le 25 novembre",
-    },
-    {
-      poste: "Développeuse front-end",
-      entreprise: "Coopérative Lanterne",
-      canal: "Site de l’entreprise",
-      etat: "Refusée",
-      suite: "Envoyée le 6 novembre, refusée le 20",
-    },
-    {
-      poste: "Alternance en développement web",
-      entreprise: "Association Le Phare",
-      canal: "Salon ou job dating",
-      etat: "Envoyée",
-      suite: "Envoyée le 27 novembre",
-    },
-  ];
 
   const offres = [
     {
@@ -106,11 +75,19 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     name="description"
     content="Un logiciel libre pour suivre ses candidatures, adapter son CV et trier les offres. En développement."
   />
+  <!-- La 3D : un script du site, chargé après le texte. Sans lui, la page
+       reste la version en texte. -->
+  {@html '<script type="module" src="/scene/amorce.js"></scr' + "ipt>"}
 </svelte:head>
 
+<div class="toile-scene" aria-hidden="true"><canvas data-toile></canvas></div>
+<p class="repere-scene" data-repere aria-hidden="true">
+  Faites défiler. Les personnes et les entreprises sont fictives.
+</p>
+
 <!-- Le premier écran remplit la fenêtre et laisse voir qu'une suite vient. -->
-<div class="grid min-h-[calc(100svh-13rem)] content-center items-center gap-8 py-4 min-[56.25rem]:grid-cols-[minmax(0,6fr)_minmax(0,4fr)]">
-  <div class="flex max-w-2xl flex-col items-start gap-4 md:gap-6">
+<div data-texte="accueil" class="texte-scene grid min-h-[calc(100svh-13rem)] content-center items-center gap-8 py-4 min-[56.25rem]:grid-cols-[minmax(0,6fr)_minmax(0,4fr)]">
+  <div data-bloc class="flex max-w-2xl flex-col items-start gap-4 md:gap-6">
     <h1 class="text-[clamp(1.75rem,4vw,3.75rem)] leading-[1.06]">
       Offres, candidatures, CV, entreprises&nbsp;: toute votre recherche d’emploi au même endroit.
     </h1>
@@ -125,34 +102,39 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     </p>
   </div>
   <!-- La place de la scène à venir, dans le halo. -->
-  <Aio class="w-32 justify-self-center min-[56.25rem]:w-[min(100%,18rem)]" />
+  <Aio class="aio-fixe w-32 justify-self-center min-[56.25rem]:w-[min(100%,18rem)]" />
 </div>
 
-<section aria-labelledby="besoins-titre" class="border-t border-surface/15 pt-12 md:pt-20">
-  <h2 id="besoins-titre" class="text-3xl leading-tight md:text-4xl">Ce que MonAïo réunit</h2>
-  <p class="mt-4 max-w-2xl text-lg text-soft">
-    Chercher un emploi oblige à jongler entre un tableur, des sites d’offres, des versions de CV, des
-    e-mails et un agenda, et cette dispersion fatigue. Dans les exemples qui suivent, les personnes,
-    les offres, les entreprises et les événements sont fictifs.
-  </p>
+<section aria-labelledby="besoins-titre" class="besoins border-t border-surface/15 pt-12 md:pt-20">
+  <div data-texte="dispersion" class="texte-scene">
+    <div data-bloc>
+      <h2 id="besoins-titre" class="text-3xl leading-tight md:text-4xl">Ce que MonAïo réunit</h2>
+      <p class="mt-4 max-w-2xl text-lg text-soft">
+        Chercher un emploi oblige à jongler entre un tableur, des sites d’offres, des versions de CV, des
+        e-mails et un agenda, et cette dispersion fatigue. Dans les exemples qui suivent, les personnes,
+        les offres, les entreprises et les événements sont fictifs.
+      </p>
+    </div>
+  </div>
 
   <Besoin
     id="suivi"
+    scene
     titre="Le suivi des candidatures"
     desordre="Le tableur prend du retard. La date d’un entretien est restée dans un e-mail."
     legende="quatre candidatures dans le même suivi"
   >
-    <p>
+    <p data-moment="rangement">
       Vos candidatures tiennent dans un seul suivi, qu’elles viennent d’un site d’offres, d’une page
       carrière, d’un e-mail ou d’une rencontre. Une candidature faite hors de MonAïo s’ajoute à la main.
     </p>
-    <p>
+    <p data-moment="suivi">
       Chacune garde son état, son historique daté et vos notes. Un entretien prend une date. Une
       candidature spontanée restée sans réponse passe dans les relances à faire au bout de 7 jours.
     </p>
     {#snippet exemple()}
       <ul>
-        {#each candidatures as c (c.entreprise)}
+        {#each CANDIDATURES as c (c.entreprise)}
           <li class={rangee}>
             <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
               <span class="font-bold">{c.poste}</span>
@@ -167,6 +149,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     {/snippet}
   </Besoin>
 
+  <!-- La course de la scène : vide, et sans hauteur dans la version en texte. -->
+  <div class="piste-scene" data-piste></div>
+
+  <div>
   <Besoin
     id="cv"
     titre="Le CV"
@@ -322,6 +308,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       </ul>
     {/snippet}
   </Besoin>
+  </div>
 </section>
 
 <Section id="structures" titre="Pour les structures et les écoles">

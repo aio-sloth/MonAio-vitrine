@@ -46,6 +46,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     Le code de ce site est sous licence AGPL, version 3 ou ultérieure. La police Figtree est sous
     <a href="{resolve('/')}licences/figtree-OFL.txt" class="text-surface underline underline-offset-4"
       >licence SIL Open Font 1.1</a
+    >. La scène en 3D utilise three.js, sous
+    <a href="{resolve('/')}licences/three-MIT.txt" class="text-surface underline underline-offset-4"
+      >licence MIT</a
     >.
   </p>
 </article>

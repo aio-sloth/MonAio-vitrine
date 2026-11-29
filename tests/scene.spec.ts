@@ -1,0 +1,280 @@
+// SPDX-FileCopyrightText: 2026 Mateo NICOUD
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// La scène en 3D de l'Accueil : quand elle se charge, quand la version en
+// texte la remplace, et ce qu'elle ne doit jamais recouvrir. La seule
+// couture ajoutée : à la demande, la scène donne ses rectangles à l'écran.
+import { expect, test, type Page } from "@playwright/test";
+import type { Rect, Releve } from "../src/scene/scene.js";
+
+const TITRE =
+  "Offres, candidatures, CV, entreprises : toute votre recherche d’emploi au même endroit.";
+// 300 Ko transférés pour la 3D.
+const BUDGET_SCENE = 300_000;
+
+// La CI n'a pas de carte graphique : la 3D est forcée, rendue par le processeur.
+test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
+
+const toile = (page: Page) => page.locator("[data-toile]");
+const exemple = (page: Page) =>
+  page.getByRole("region", { name: "Le suivi des candidatures" }).getByText("Fonderie des Alizés");
+
+function suivreLaScene(page: Page) {
+  const demandes: string[] = [];
+  page.on("request", (r) => {
+    if (/\/scene\/scene-/.test(r.url())) demandes.push(r.url());
+  });
+  return demandes;
+}
+
+async function versionEnTexte(page: Page) {
+  await expect(page.getByRole("heading", { level: 1, name: TITRE })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Parler de vos besoins" }).first()).toBeVisible();
+  await expect(toile(page)).toBeHidden();
+  // Le suivi se lit à l'état rangé.
+  await expect(exemple(page)).toBeVisible();
+  expect((await exemple(page).boundingBox())!.width).toBeGreaterThan(40);
+}
+
+async function forcer(page: Page) {
+  await page.addInitScript(() => (window.forcerScene = true));
+  await page.goto("/");
+  await page.waitForFunction(() => !!window.sceneAio, null, { timeout: 30_000 });
+}
+
+test.describe("la version en texte remplace la 3D", () => {
+  const cas: [string, (page: Page) => Promise<unknown>][] = [
+    ["les animations sont réduites", (page) => page.emulateMedia({ reducedMotion: "reduce" })],
+    [
+      "l’appareil économise ses données",
+      (page) =>
+        page.addInitScript(() =>
+          Object.defineProperty(navigator, "connection", { value: { saveData: true } }),
+        ),
+    ],
+    [
+      "l’appareil a peu de mémoire",
+      (page) =>
+        page.addInitScript(() =>
+          Object.defineProperty(navigator, "deviceMemory", { value: 1 }),
+        ),
+    ],
+    [
+      "la 3D n’est pas accélérée",
+      (page) =>
+        page.addInitScript(() => {
+          const dorigine = HTMLCanvasElement.prototype.getContext;
+          HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...reste: unknown[]) {
+            return type === "webgl2" ? null : (dorigine as Function).call(this, type, ...reste);
+          } as typeof dorigine;
+        }),
+    ],
+  ];
+
+  for (const [quand, preparer] of cas) {
+    test(`quand ${quand}`, async ({ page }) => {
+      const demandes = suivreLaScene(page);
+      await preparer(page);
+      await page.goto("/", { waitUntil: "networkidle" });
+      await versionEnTexte(page);
+      expect(demandes).toEqual([]);
+    });
+  }
+
+  test("quand la scène échoue", async ({ page }) => {
+    // La 3D est demandée, mais le navigateur ne peut pas la dessiner.
+    await page.addInitScript(() => {
+      window.forcerScene = true;
+      HTMLCanvasElement.prototype.getContext = ((type: string) =>
+        type === "2d" ? null : null) as typeof HTMLCanvasElement.prototype.getContext;
+    });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await versionEnTexte(page);
+  });
+
+  test("quand le script de la 3D est bloqué", async ({ page }) => {
+    await page.route("**/scene/**", (route) => route.abort());
+    await page.goto("/", { waitUntil: "networkidle" });
+    await versionEnTexte(page);
+  });
+});
+
+test("la 3D n’appelle aucun tiers, ne dépose aucun cookie et tient son budget", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  const requetes: string[] = [];
+  const poids: Promise<number>[] = [];
+  context.on("request", (r) => requetes.push(r.url()));
+  page.on("requestfinished", (r) => {
+    if (r.url().includes("/scene/")) {
+      poids.push(r.sizes().then((t) => t.responseBodySize + t.responseHeadersSize));
+    }
+  });
+  await forcer(page);
+  await page.waitForLoadState("networkidle");
+  const hote = new URL(baseURL!).host;
+  // Les `data:` sont dessinées dans la page : rien ne part.
+  expect(requetes.filter((u) => !u.startsWith("data:") && new URL(u).host !== hote)).toEqual([]);
+  expect(await context.cookies()).toEqual([]);
+  const total = (await Promise.all(poids)).reduce((a, b) => a + b, 0);
+  console.log(`3D : ${total} octets transférés`);
+  expect(total).toBeGreaterThan(50_000);
+  expect(total).toBeLessThanOrEqual(BUDGET_SCENE);
+});
+
+// Les textes, la navigation et les boutons qui se voient à cet instant.
+async function obstacles(page: Page): Promise<{ nom: string; r: Rect }[]> {
+  const cibles = [
+    page.getByRole("banner").getByRole("link"),
+    page.getByRole("banner").getByText("MonAïo", { exact: true }),
+    page.getByRole("main").getByRole("heading"),
+    page.getByRole("main").getByRole("paragraph"),
+    page.getByRole("main").getByRole("link"),
+    page.getByRole("main").getByRole("figure").getByText(/^Exemple fictif/),
+    page.getByText("contact@monaio.fr", { exact: true }),
+    page.getByText("Faites défiler."),
+  ];
+  const lus = await Promise.all(
+    cibles.map((cible) =>
+      cible.evaluateAll((elements) =>
+        elements.flatMap((e) => {
+          let opacite = 1;
+          for (let n: Element | null = e; n; n = n.parentElement) {
+            const style = getComputedStyle(n);
+            opacite *= Number(style.opacity);
+            if (style.clipPath !== "none" || style.visibility === "hidden") return [];
+          }
+          const b = e.getBoundingClientRect();
+          if (opacite < 0.5 || b.width < 2 || b.bottom < 0 || b.top > innerHeight) return [];
+          const nom = (e.textContent ?? "").trim().slice(0, 40);
+          return [{ nom, r: { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom } }];
+        }),
+      ),
+    ),
+  );
+  return lus.flat();
+}
+
+const recouvrement = (a: Rect, b: Rect) =>
+  Math.max(0, Math.min(Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0)));
+
+// La course va de 0 au bas de la piste.
+async function allerA(page: Page, p: number) {
+  await page.evaluate((p) => {
+    const piste = document.querySelector("[data-piste]")!;
+    scrollTo({ top: p * (piste.getBoundingClientRect().bottom + scrollY - innerHeight), behavior: "instant" });
+  }, p);
+  // La scène rejoint la position, et les textes finissent leur fondu.
+  await page.waitForTimeout(700);
+}
+
+const releve = (page: Page): Promise<Releve> => page.evaluate(() => window.sceneAio!.releve());
+
+async function defauts(page: Page, p: number) {
+  const s = await releve(page);
+  const textes = await obstacles(page);
+  const liste: string[] = [];
+  if (s.visageCache > 0) liste.push(`à ${p}, visage caché à ${Math.round(s.visageCache * 100)} %`);
+  for (const forme of [s.aio, ...s.symboles, ...s.cartes]) {
+    for (const t of textes) {
+      const px = recouvrement(forme, t.r);
+      if (px > 1) liste.push(`à ${p}, « ${t.nom} » recouvert de ${Math.round(px)} px`);
+    }
+  }
+  return { liste: [...new Set(liste)], releve: s, textes: textes.length };
+}
+
+// Les paliers où tout est posé : l'étagère, la file, puis le suivi rangé.
+const RANGES = [0.52, 0.595, 0.9, 1];
+const POSITIONS = [...Array.from({ length: 21 }, (_, i) => i / 20), ...RANGES].sort((a, b) => a - b);
+
+for (const taille of [
+  { width: 360, height: 640 },
+  { width: 390, height: 760 },
+  { width: 768, height: 1024 },
+  { width: 1024, height: 700 },
+  { width: 1366, height: 768 },
+  { width: 1920, height: 1080 },
+]) {
+  test(`la scène ne recouvre ni texte ni bouton à ${taille.width} × ${taille.height}`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize(taille);
+    await forcer(page);
+    const trouves: string[] = [];
+    // À la descente, puis à la remontée.
+    for (const p of [...POSITIONS, 0.75, 0.55, 0.45, 0.25, 0]) {
+      await allerA(page, p);
+      const d = await defauts(page, p);
+      expect(d.textes, `des textes se voient à ${p}`).toBeGreaterThan(0);
+      trouves.push(...d.liste);
+      if (RANGES.includes(p)) {
+        for (const carte of d.releve.cartes) {
+          if (recouvrement(d.releve.aio, carte) > 1) trouves.push(`à ${p}, Aïo recouvre une carte`);
+        }
+        for (const forme of [d.releve.aio, ...d.releve.cartes]) {
+          if (forme.x0 < -1 || forme.x1 > taille.width + 1 || forme.y1 > taille.height + 1) {
+            trouves.push(`à ${p}, la scène sort de l’écran`);
+          }
+        }
+      }
+    }
+    expect([...new Set(trouves)]).toEqual([]);
+  });
+}
+
+test("le contrôle voit une collision provoquée, sur le visage et sur un texte", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await forcer(page);
+  await allerA(page, 0.52);
+  expect((await defauts(page, 0.52)).liste).toEqual([]);
+
+  await page.evaluate(() => window.sceneAio!.temoin("visage"));
+  await page.waitForTimeout(500);
+  expect((await releve(page)).visageCache).toBeGreaterThan(0);
+
+  await page.evaluate(() => window.sceneAio!.temoin("texte"));
+  await page.waitForTimeout(500);
+  expect((await defauts(page, 0.52)).liste.join()).toContain("recouvert");
+});
+
+test("avec la 3D, les textes se relaient et le suivi reste lisible sans les yeux", async ({ page }) => {
+  await forcer(page);
+  await expect(toile(page)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: TITRE })).toBeInViewport();
+  // L'exemple n'est plus montré, mais le lecteur d'écran le garde.
+  await expect(exemple(page)).toBeAttached();
+  expect((await exemple(page).boundingBox())!.width).toBeLessThanOrEqual(600);
+  await allerA(page, 0.95);
+  await expect(page.getByText("Chacune garde son état, son historique daté et vos notes.")).toBeInViewport();
+  // Après la scène, la suite de l'Accueil défile normalement.
+  await page.getByRole("heading", { level: 3, name: "Le CV" }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole("heading", { level: 3, name: "Le CV" })).toBeInViewport();
+});
+
+for (const taille of [
+  { width: 1366, height: 768 },
+  { width: 360, height: 640 },
+]) {
+  test(`avec la 3D, le premier écran se voit sans défiler à ${taille.width} px`, async ({ page }) => {
+    await page.setViewportSize(taille);
+    await forcer(page);
+    for (const element of [
+      page.getByRole("heading", { level: 1, name: TITRE }),
+      page.getByText("Le code n’est pas encore public."),
+      page.getByRole("link", { name: "Parler de vos besoins" }).first(),
+      page.getByText("contact@monaio.fr", { exact: true }).first(),
+    ]) {
+      await expect(element).toBeInViewport({ ratio: 1 });
+    }
+  });
+}
+
+test("au clavier, le contact du premier écran revient à l’écran avec le focus", async ({ page }) => {
+  await forcer(page);
+  await allerA(page, 0.5);
+  await page.getByRole("link", { name: "Parler de vos besoins" }).first().focus();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});

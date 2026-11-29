@@ -106,6 +106,8 @@ for (const { chemin, titre } of PAGES) {
     });
 
     test(`pèse au plus ${BUDGET_PAGE / 1000} Ko transférés, police comprise`, async ({ page }) => {
+      // Le poids d’une page avant la 3D, qui a son propre budget (scene.spec.ts).
+      await page.route("**/scene/scene-*.js", (route) => route.abort());
       const reponses: Promise<{ url: string; octets: number }>[] = [];
       page.on("requestfinished", (requete) => {
         reponses.push(
@@ -151,6 +153,8 @@ for (const { chemin, titre } of PAGES) {
       ["le cœur du halo", HALO],
     ]) {
       test(`garde ses textes lisibles sur ${nom}`, async ({ page }) => {
+        // La version en texte : axe ne juge pas un texte posé près d’un canvas.
+        await page.emulateMedia({ reducedMotion: "reduce" });
         await page.goto(chemin);
         await page.addStyleTag({
           content: `* { background-image: none !important } html { background-color: ${fond} !important }`,

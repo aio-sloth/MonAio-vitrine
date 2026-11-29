@@ -76,3 +76,142 @@
     );
   }
 }
+
+/* La scène en 3D. Sans la classe `avec-scene`, posée par son script, la page
+   est la version en texte et rien de ce qui suit ne s'affiche. */
+.toile-scene,
+.repere-scene,
+.piste-scene {
+  display: none;
+}
+
+.avec-scene {
+  .toile-scene {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    height: 100svh;
+    translate: 0 var(--sortie, 0);
+    background-color: var(--color-ink);
+    /* Le halo s'éteint avant le bas : à la sortie de la scène, aucune limite
+       ne se dessine sur le fond de la suite. */
+    background-image: radial-gradient(
+      100% 32svh at 50% 68svh,
+      var(--color-halo) 0%,
+      var(--color-halo-edge) 45%,
+      transparent 100%
+    );
+
+    @media (width >= 56.25rem) {
+      background-image: radial-gradient(
+        80% 50svh at 74% 50svh,
+        var(--color-halo) 0%,
+        var(--color-halo-edge) 48%,
+        transparent 100%
+      );
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      /* La lueur du sol s’éteint avant le bord du canvas. */
+      mask-image: linear-gradient(#000 78%, #0000 99%);
+    }
+  }
+
+  .piste-scene {
+    display: block;
+    height: 1520vh;
+  }
+
+  .besoins {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  /* Les textes se relaient à la même place. Cachés, ils restent lisibles
+     par un lecteur d'écran. */
+  .texte-scene {
+    display: block;
+    position: fixed;
+    z-index: 1;
+    top: 50svh;
+    left: max(1.25rem, 6vw);
+    width: min(40vw, 35rem);
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    translate: 0 calc(-50% + var(--sortie, 0px));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s;
+
+    &[data-visible] {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    [data-cache],
+    .exemple,
+    .aio-fixe {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    figure {
+      margin-top: 1rem;
+    }
+  }
+
+  .repere-scene {
+    display: block;
+    position: fixed;
+    z-index: 1;
+    left: max(1.25rem, 6vw);
+    bottom: 1rem;
+    font-size: 0.875rem;
+    color: var(--color-soft);
+    translate: 0 var(--sortie, 0);
+  }
+
+  @media (width < 56.25rem) {
+    .texte-scene {
+      top: 4.75rem;
+      left: 1.25rem;
+      right: 1.25rem;
+      width: auto;
+      translate: 0 var(--sortie, 0);
+
+      h1 {
+        font-size: 1.5625rem;
+      }
+
+      h2,
+      h3 {
+        font-size: 1.5rem;
+      }
+
+      p {
+        font-size: 1rem;
+        line-height: 1.45;
+      }
+
+      [data-bloc] {
+        gap: 0.625rem;
+      }
+
+      figure {
+        margin-top: 0.5rem;
+      }
+    }
+
+    .repere-scene {
+      right: 1.25rem;
+      font-size: 0.75rem;
+    }
+  }
+}

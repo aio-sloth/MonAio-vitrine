@@ -19,7 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </script>
 
 <div class="halo flex min-h-svh flex-col px-5 md:px-[6vw]">
-  <header class="flex flex-wrap items-center gap-x-5 py-2 md:py-3">
+  <header class="relative z-10 flex flex-wrap items-center gap-x-5 py-2 md:py-3">
     <span class="mr-auto text-2xl font-extrabold tracking-tight">MonAïo</span>
     <nav aria-label="Principale" class="flex gap-5">
       <a

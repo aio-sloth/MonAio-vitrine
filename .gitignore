@@ -15,5 +15,6 @@ captures-706/
 node_modules/
 /.svelte-kit/
 /build/
+/static/scene/
 /test-results/
 /playwright-report/
