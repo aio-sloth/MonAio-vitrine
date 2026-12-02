@@ -320,6 +320,15 @@ test.describe("l’Accueil en texte, sans JavaScript", () => {
     for (const texte of textes) await expect(avancement.getByText(texte).first()).toBeVisible();
   });
 
+  test("écrit chaque étape en deux paragraphes, sans le mot « besoin »", async ({ page }) => {
+    const etapes = region(page, "Où en est MonAïo").locator("li", { has: page.getByRole("heading", { level: 3 }) });
+    await expect(etapes).toHaveCount(10);
+    for (const etape of await etapes.all()) {
+      await expect(etape.locator(".recit > p")).not.toHaveCount(1);
+      expect(await etape.textContent()).not.toMatch(/besoin|bientôt/i);
+    }
+  });
+
   test("garde les entretiens hors du calendrier et n’y promet pas ce qui reste à essayer", async ({ page }) => {
     const avancement = region(page, "Où en est MonAïo");
     await expect(avancement).toContainText("Les entretiens ne sont pas dans ce calendrier.");

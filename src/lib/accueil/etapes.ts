@@ -34,7 +34,7 @@ export const RELEVE = "D’après les essais du 28 novembre 2026, avec des donn�
 export const ETAPES: Etape[] = [
   {
     nom: "Suivre ses candidatures au même endroit", etat: "Fonctionne",
-    situation: "Le tableur prend du retard, et la date d’un entretien reste dans un e-mail.",
+    situation: "On tient un tableur qui prend du retard. La date d’un entretien reste dans un e-mail, et on finit par chercher où l’on a postulé.",
     fait: "Vos candidatures tiennent dans un seul suivi, y compris celles faites ailleurs, ajoutées à la main. Chacune garde son état, son historique daté et vos notes. Un entretien prend une date. Une candidature spontanée sans réponse passe dans les relances au bout de 7 jours.",
     saynete: `<div class="carte"><b>Développeuse web</b>Atelier Girouette <span class="puce">Envoyée</span></div>
       <div class="carte pose d1"><b>Intégratrice web</b>Studio Marmotte, ajoutée à la main<br><span class="puce vient d2">Entretien le 7 décembre</span></div>
@@ -42,7 +42,7 @@ export const ETAPES: Etape[] = [
   },
   {
     nom: "Adapter son CV et garder la version envoyée", etat: "Fonctionne",
-    situation: "À force de faire un fichier par candidature, on ne sait plus lequel est parti.",
+    situation: "On garde un fichier par candidature. Au bout d’un moment, on ne sait plus lequel est parti.",
     fait: "Vous saisissez votre CV une fois. Pour une candidature préparée, vous retouchez des textes, masquez des expériences, réordonnez des points et choisissez vos compétences. La candidature garde la version envoyée, à relire ou à télécharger en PDF. Votre CV de départ ne change pas.",
     manque: "On ne peut pas encore préparer une candidature depuis une offre.",
     saynete: `<div class="carte"><b>CV pour Studio Marmotte</b>Intégratrice web</div>
@@ -52,7 +52,7 @@ export const ETAPES: Etape[] = [
   },
   {
     nom: "Trier les offres et voir pourquoi", etat: "Fonctionne",
-    situation: "Il faut relire plusieurs sites, et on croise la même offre deux fois.",
+    situation: "On relit plusieurs sites chaque jour, et on croise la même offre deux fois.",
     fait: "MonAïo réunit les offres de ses sources, les trie et donne ses raisons, sans les noter. Deux offres reconnues comme semblables tiennent sur une carte.",
     manque: "La lecture des offres à la source, dans les logiciels de recrutement des employeurs, n’a pas encore été essayée.",
     saynete: `<div class="carte pose"><b>Développeuse web (H/F)</b>Atelier Girouette, Lyon<br><span class="puce vient d2">3 des 4 compétences demandées</span></div>
@@ -60,14 +60,14 @@ export const ETAPES: Etape[] = [
   },
   {
     nom: "Ajouter une offre vue ailleurs", etat: "Fonctionne",
-    situation: "Les offres qu’on voulait garder se perdent dans des onglets.",
+    situation: "On laisse des onglets ouverts pour les offres qu’on voulait garder. Elles finissent par se perdre.",
     fait: "Vous saisissez l’offre trouvée ailleurs. Elle rejoint vos mises de côté, et vous pouvez ensuite indiquer que vous avez candidaté. MonAïo garde son titre, l’entreprise, le lieu et le lien, jamais son texte.",
     saynete: `<div class="carte"><b>Une offre vue ailleurs</b><span class="vient d1 rang">Intégratrice web</span><span class="vient d2 rang">Studio Aubépine, Lyon</span></div>
       <div class="carte pose d4"><b>Mises de côté</b>Intégratrice web, Studio Aubépine<br><span class="puce">Saisie à la main</span></div>`,
   },
   {
     nom: "Repérer les entreprises où candidater", etat: "Fonctionne",
-    situation: "Pour une candidature spontanée, on cherche des noms un par un.",
+    situation: "Pour une candidature spontanée, on cherche les entreprises une par une, site après site.",
     fait: "MonAïo présente les entreprises qui recrutent probablement sur vos postes visés, d’après leurs embauches passées, les plus probables d’abord. Vous lisez leur secteur, leur effectif, leur commune et la liste qui les apporte, puis vous préparez une candidature spontanée.",
     manque: "Il faut un poste visé, une zone de recherche et une liste d’entreprises abonnée. Sans liste, la vue reste vide. Ce n’est pas un annuaire.",
     saynete: `<div class="carte pose d1"><b>Atelier Girouette</b>20 à 49 salariés, Lyon</div>
@@ -76,30 +76,32 @@ export const ETAPES: Etape[] = [
   },
   {
     nom: "Suivre les événements emploi dans son calendrier", etat: "Construite, à essayer",
-    situation: "Les dates des forums arrivent par des affiches et des e-mails, qu’il faut recopier.",
+    situation: "Les dates des forums arrivent par des affiches et des e-mails. On les recopie à la main dans son agenda.",
     fait: "L’écran est prévu pour les événements de vos zones de recherche et ceux à distance. Un lien iCal ajoute vos participations à un agenda comme Nextcloud.",
     manque: "L’arrivée des événements depuis France Travail reste à essayer. Les entretiens ne sont pas dans ce calendrier.",
   },
   {
     nom: "Être relié à son conseiller", etat: "En cours",
-    situation: "Pour être accompagné dans MonAïo, le candidat doit être relié à son conseiller.",
+    situation: "Un candidat accompagné échange avec son conseiller par e-mail ou en rendez-vous, loin de l’outil où il prépare sa recherche.",
     fait: "La structure peut déjà inviter son équipe par un lien.",
     manque: "Aucun écran ne relie encore un candidat à son conseiller.",
   },
   {
     nom: "Faire relire son CV par son conseiller", etat: "En cours",
-    situation: "Le candidat veut un avis sur son CV de la part de la personne qui l’accompagne.",
+    situation: "On envoie son CV par e-mail à son conseiller, puis on attend ses remarques, souvent dans un autre fichier.",
     fait: "L’envoi et le commentaire ont marché à l’écran, après un rattachement fait hors de l’interface.",
     manque: "Le rattachement n’a pas d’écran, et la copie partagée ne reprend pas encore le CV saisi.",
   },
   {
     nom: "Demander de l’aide à sa structure", etat: "Prévue",
-    situation: "Quand une recherche bloque, il faut pouvoir le dire à sa structure.",
+    situation: "Quand une recherche bloque, on écrit à son conseiller par e-mail, ou on attend le prochain rendez-vous.",
+    fait: "MonAïo n’a pas encore cette étape. Elle est prévue : une demande d’aide serait un message écrit depuis MonAïo à son conseiller ou à un autre rôle de la structure.",
     manque: "Rien n’est utilisable.",
   },
   {
     nom: "Une IA pour vous assister, sans vous inventer une vie", etat: "Prévue",
-    situation: "Une IA qui écrit à votre place peut vous prêter une expérience que vous n’avez pas.",
+    situation: "Une IA qui écrit à votre place peut vous prêter une expérience que vous n’avez pas. Alors on la relit avec méfiance, ou on s’en passe.",
+    fait: "MonAïo n’a pas encore d’IA. Elle est prévue pour vous aider à rédiger, sans écrire à votre place.",
     manque: "Rien n’est construit. Le but est une aide qui vous assiste et vous laisse la main.",
   },
 ];
