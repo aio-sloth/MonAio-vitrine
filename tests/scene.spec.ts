@@ -6,6 +6,7 @@
 // texte la remplace, et ce qu'elle ne doit jamais recouvrir. La seule
 // couture ajoutée : à la demande, la scène donne ses rectangles à l'écran.
 import { expect, test, type Page } from "@playwright/test";
+import { DECLIC, positionDe, progressionA } from "../src/scene/deroule.js";
 import type { Rect, Releve } from "../src/scene/scene.js";
 
 const TITRE =
@@ -15,6 +16,23 @@ const BUDGET_SCENE = 300_000;
 
 // La CI n'a pas de carte graphique : la 3D est forcée, rendue par le processeur.
 test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
+
+test("la course raccourcie : position et progression se répondent, le déclic dure plus longtemps", () => {
+  for (const ecran of [640, 768, 1080]) {
+    let avant = -1;
+    for (let p = 0; p <= 1.0001; p += 0.01) {
+      const y = positionDe(p, ecran);
+      expect(y).toBeGreaterThan(avant);
+      avant = y;
+      expect(progressionA(y, ecran)).toBeCloseTo(Math.min(1, p), 6);
+    }
+    // Le « ! » : une plage dix fois plus longue qu'à vitesse égale.
+    const duree = positionDe(DECLIC[1], ecran) - positionDe(DECLIC[0], ecran);
+    expect(duree).toBeCloseTo(10 * (DECLIC[1] - DECLIC[0]) * 5 * ecran, 3);
+    // La course tient en six écrans environ.
+    expect(positionDe(1, ecran) / ecran).toBeLessThan(7);
+  }
+});
 
 const toile = (page: Page) => page.locator("[data-toile]");
 const exemple = (page: Page) =>
@@ -161,12 +179,10 @@ async function obstacles(page: Page): Promise<{ nom: string; r: Rect }[]> {
 const recouvrement = (a: Rect, b: Rect) =>
   Math.max(0, Math.min(Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0)));
 
-// La course va de 0 au bas de la piste.
+// La course raccourcie : le « ! » du déclic s'y joue plus lentement que le reste.
 async function allerA(page: Page, p: number) {
-  await page.evaluate((p) => {
-    const piste = document.querySelector("[data-piste]")!;
-    scrollTo({ top: p * (piste.getBoundingClientRect().bottom + scrollY - innerHeight), behavior: "instant" });
-  }, p);
+  const ecran = (await page.viewportSize())!.height;
+  await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), positionDe(p, ecran));
   // La scène rejoint la position, et les textes finissent leur fondu.
   await page.waitForTimeout(700);
 }
@@ -248,10 +264,13 @@ test("avec la 3D, les textes se relaient et le suivi reste lisible sans les yeux
   await expect(exemple(page)).toBeAttached();
   expect((await exemple(page).boundingBox())!.width).toBeLessThanOrEqual(600);
   await allerA(page, 0.95);
-  await expect(page.getByText("Chacune garde son état, son historique daté et vos notes.")).toBeInViewport();
+  await expect(
+    page.getByRole("region", { name: "Le suivi des candidatures" }).getByText("Chacune garde son état, son historique daté et vos notes."),
+  ).toBeInViewport();
   // Après la scène, la suite de l'Accueil défile normalement.
-  await page.getByRole("heading", { level: 3, name: "Le CV" }).scrollIntoViewIfNeeded();
-  await expect(page.getByRole("heading", { level: 3, name: "Le CV" })).toBeInViewport();
+  const avancement = page.getByRole("heading", { level: 2, name: "Où en est MonAïo" });
+  await avancement.scrollIntoViewIfNeeded();
+  await expect(avancement).toBeInViewport();
 });
 
 for (const taille of [

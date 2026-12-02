@@ -10,11 +10,12 @@ import { expect, test, type Page } from "@playwright/test";
 
 const TITRE =
   "Offres, candidatures, CV, entreprises : toute votre recherche d’emploi au même endroit.";
+// Le contact termine chaque page ; sur l'Accueil, il se titre « Parlons de vos besoins ».
 const PAGES = [
-  { chemin: "/", titre: TITRE },
-  { chemin: "/decouvrir/", titre: "Découvrir l’outil" },
-  { chemin: "/demo/", titre: "Démo" },
-  { chemin: "/mentions-legales/", titre: "Mentions légales" },
+  { chemin: "/", titre: TITRE, contact: "Parlons de vos besoins" },
+  { chemin: "/decouvrir/", titre: "Découvrir l’outil", contact: "Contact" },
+  { chemin: "/demo/", titre: "Démo", contact: "Contact" },
+  { chemin: "/mentions-legales/", titre: "Mentions légales", contact: "Contact" },
 ];
 const ONGLETS = [
   { nom: "Accueil", chemin: "/", titre: TITRE },
@@ -62,8 +63,8 @@ test("le titre garde ses deux-points sur la ligne du mot qui précède", async (
 test("« Parler de vos besoins » prépare un message vers l’adresse affichée", async ({ page }) => {
   await page.goto("/");
   const liens = await page.getByRole("link", { name: "Parler de vos besoins" }).all();
-  // Au premier écran, à la section des structures et au contact.
-  expect(liens).toHaveLength(3);
+  // Au premier écran et au contact.
+  expect(liens).toHaveLength(2);
   const cibles = await Promise.all(liens.map((lien) => lien.getAttribute("href")));
   expect(new Set(cibles).size).toBe(1);
   const adresse = new URL(cibles[0] ?? "");
@@ -139,10 +140,10 @@ test.describe("les trois onglets", () => {
   });
 });
 
-for (const { chemin } of PAGES) {
+for (const { chemin, contact: titreContact } of PAGES) {
   test(`${chemin} se termine par le contact, adresse affichée à côté`, async ({ page }) => {
     await page.goto(chemin);
-    const contact = page.getByRole("region", { name: "Contact", exact: true });
+    const contact = page.getByRole("region", { name: titreContact, exact: true });
     const lien = contact.getByRole("link", { name: "Parler de vos besoins" });
     expect(await lien.getAttribute("href")).toMatch(/^mailto:contact@monaio\.fr\?/);
     await expect(contact.getByText("contact@monaio.fr", { exact: true })).toBeVisible();
@@ -247,22 +248,27 @@ for (const { chemin, titre } of PAGES) {
   });
 }
 
-// L'Accueil en texte (#707) : ses sections, dans l'ordre de #183.
+// L'Accueil en texte : ses sections, dans l'ordre de #739 (3D, avancement,
+// contact, bas de page).
 const SECTIONS = [
   "Ce que MonAïo réunit",
-  "Pour les structures et les écoles",
+  "Où en est MonAïo",
+  "Parlons de vos besoins",
   "L’accès",
-  "En cours",
   "Les principes et les sources",
   "Héberger ou contribuer",
-  "Contact",
 ];
-const BESOINS = [
-  "Le suivi des candidatures",
-  "Le CV",
-  "Les offres",
-  "Les entreprises",
-  "Le calendrier",
+const ETAPES = [
+  "Suivre ses candidatures au même endroit",
+  "Adapter son CV et garder la version envoyée",
+  "Trier les offres et voir pourquoi",
+  "Ajouter une offre vue ailleurs",
+  "Repérer les entreprises où candidater",
+  "Suivre les événements emploi dans son calendrier",
+  "Être relié à son conseiller",
+  "Faire relire son CV par son conseiller",
+  "Demander de l’aide à sa structure",
+  "Une IA pour vous assister, sans vous inventer une vie",
 ];
 
 const region = (page: Page, nom: string) => page.getByRole("region", { name: nom, exact: true });
@@ -278,55 +284,48 @@ test.describe("l’Accueil en texte, sans JavaScript", () => {
     for (const nom of SECTIONS) {
       await expect(region(page, nom)).toBeVisible();
     }
-  });
-
-  test("raconte les cinq besoins, chacun avec un exemple annoncé comme fictif", async ({ page }) => {
-    const besoins = region(page, "Ce que MonAïo réunit");
-    await expect(besoins.getByRole("heading", { level: 3 })).toHaveText(BESOINS);
-    for (const nom of BESOINS) {
-      const besoin = region(page, nom);
-      await expect(besoin.getByRole("figure", { name: /^Exemple fictif/ })).toBeVisible();
-    }
-  });
-
-  test("range l’offre repérée avec les mises de côté, hors du tri", async ({ page }) => {
-    const exemple = region(page, "Les offres").getByRole("figure");
-    await expect(exemple).toContainText(/Mises de côté.*Studio Aubépine/s);
-  });
-
-  test("garde les entretiens hors du calendrier", async ({ page }) => {
-    await expect(region(page, "Le calendrier")).toContainText(
-      "Vos entretiens datés restent dans la liste « À faire », hors du calendrier.",
+    // Le contact vient après la barre d'avancement, et le bas de page après le contact.
+    const ordre = await page.evaluate(() =>
+      ["avancement", "contact", "acces", "principes", "heberger"].map(
+        (id) => document.getElementById(id)!.getBoundingClientRect().top + scrollY,
+      ),
     );
+    expect(ordre).toEqual([...ordre].sort((a, b) => a - b));
   });
 
-  test("dit en bref comment suivre ses participations dans son agenda", async ({ page }) => {
-    await expect(region(page, "Le calendrier")).toContainText(
-      "Un lien iCal permet de suivre vos participations dans votre agenda, par exemple Nextcloud.",
-    );
+  test("liste les dix étapes, le compte se calcule et le relevé est daté", async ({ page }) => {
+    const avancement = region(page, "Où en est MonAïo");
+    await expect(avancement.getByRole("heading", { level: 3 })).toContainText(ETAPES);
+    await expect(avancement).toContainText("5 étapes sur 10 fonctionnent");
+    await expect(avancement).toContainText("D’après les essais du 28 novembre 2026");
+    // Chaque ligne dit son état, qui compte les étapes qui fonctionnent.
+    await expect(avancement.getByText("Fonctionne", { exact: true })).toHaveCount(5);
+    await expect(avancement.getByText("Construite, à essayer", { exact: true })).toHaveCount(1);
+    await expect(avancement.getByText("En cours", { exact: true })).toHaveCount(2);
+    await expect(avancement.getByText("Prévue", { exact: true })).toHaveCount(2);
   });
 
-  test("appuie sur les ATS, une source peu connue où MonAïo lit les offres", async ({ page }) => {
-    const offres = region(page, "Les offres");
-    await expect(
-      offres.getByRole("heading", { level: 4, name: "Les ATS, une source que peu de gens connaissent" }),
-    ).toBeVisible();
-    await expect(offres).toContainText(
-      "le logiciel avec lequel un employeur publie ses offres et suit les candidatures",
-    );
-    await expect(offres).toContainText("MonAïo va y lire les offres, directement à la source.");
+  test("laisse lire le texte de chaque étape", async ({ page }) => {
+    const avancement = region(page, "Où en est MonAïo");
+    const textes = [
+      "Vos candidatures tiennent dans un seul suivi",
+      "Votre CV de départ ne change pas.",
+      "Deux offres reconnues comme semblables tiennent sur une carte.",
+      "MonAïo garde son titre, l’entreprise, le lieu et le lien, jamais son texte.",
+      "Ce n’est pas un annuaire.",
+      "Un lien iCal ajoute vos participations à un agenda comme Nextcloud.",
+      "La structure peut déjà inviter son équipe par un lien.",
+      "Le rattachement n’a pas d’écran",
+      "Rien n’est utilisable.",
+      "Le but est une aide qui vous assiste et vous laisse la main.",
+    ];
+    for (const texte of textes) await expect(avancement.getByText(texte).first()).toBeVisible();
   });
 
-  test("présente l’extension, qui réunit aussi les offres trouvées ailleurs", async ({ page }) => {
-    await expect(region(page, "Les offres")).toContainText("extension de navigateur");
-  });
-
-  test("présente les gestes des structures comme des pistes", async ({ page }) => {
-    const structures = region(page, "Pour les structures et les écoles");
-    await expect(structures).toContainText(
-      "Trouver les entreprises à contacter ou à inviter, voir ce qu’elles recrutent, marquer les partenaires : rien de cela n’existe encore. Le projet cherche des structures et des écoles pour le construire avec elles.",
-    );
-    await expect(structures.getByRole("link", { name: "Parler de vos besoins" })).toBeVisible();
+  test("garde les entretiens hors du calendrier et n’y promet pas ce qui reste à essayer", async ({ page }) => {
+    const avancement = region(page, "Où en est MonAïo");
+    await expect(avancement).toContainText("Les entretiens ne sont pas dans ce calendrier.");
+    await expect(avancement).toContainText("L’arrivée des événements depuis France Travail reste à essayer.");
   });
 
   test("dit comment on accèdera à MonAïo et ce qu’il coûte", async ({ page }) => {
@@ -336,19 +335,6 @@ test.describe("l’Accueil en texte, sans JavaScript", () => {
     );
     await expect(acces).toContainText(
       "Gratuit pour les personnes qui cherchent un emploi. Logiciel libre, sans version payante réservée.",
-    );
-  });
-
-  test("range sans date dans « En cours » ce qui ne marche pas encore", async ({ page }) => {
-    const enCours = region(page, "En cours");
-    await expect(enCours.getByRole("listitem")).toContainText([
-      "rattachement au conseiller",
-      "relecture du CV",
-      "statut de recherche",
-    ]);
-    await expect(enCours.getByRole("listitem")).toHaveCount(3);
-    expect(await enCours.innerText()).not.toMatch(
-      /\d|janvier|février|mars|avril|mai\b|juin|juillet|août|septembre|octobre|novembre|décembre|bientôt/i,
     );
   });
 
@@ -384,7 +370,7 @@ test.describe("l’Accueil en texte, sans JavaScript", () => {
   });
 
   test("finit sur le contact, la signature et les mentions légales", async ({ page }) => {
-    const contact = region(page, "Contact");
+    const contact = region(page, "Parlons de vos besoins");
     await expect(contact.getByRole("link", { name: "Parler de vos besoins" })).toBeVisible();
     await expect(contact.getByText("contact@monaio.fr", { exact: true })).toBeVisible();
     const pied = page.getByRole("contentinfo");
@@ -392,6 +378,89 @@ test.describe("l’Accueil en texte, sans JavaScript", () => {
     await expect(
       pied.getByRole("link", { name: "L’organisation aio-sloth sur GitHub" }),
     ).toHaveAttribute("href", "https://github.com/aio-sloth");
+  });
+});
+
+test.describe("les étapes de la barre d’avancement s’ouvrent au premier plan", () => {
+  const ligne = (page: Page, nom: string) => page.getByRole("button", { name: new RegExp(`^${nom}`) });
+  const fiche = (page: Page) => page.getByRole("dialog");
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/");
+    // Le script a rangé le texte : chaque ligne est un bouton.
+    await expect(page.getByRole("button", { name: /^Suivre ses candidatures/ })).toBeVisible({ timeout: 10_000 });
+    await ligne(page, "Une IA pour vous assister").scrollIntoViewIfNeeded();
+  });
+
+  test("au clavier : Entrée ouvre, Échap ferme, le focus revient à la ligne, la page ne bouge pas", async ({ page }) => {
+    const bouton = ligne(page, "Trier les offres");
+    await bouton.focus();
+    const avant = { y: await page.evaluate(() => scrollY), boite: await bouton.boundingBox() };
+    await page.keyboard.press("Enter");
+    await expect(fiche(page)).toBeVisible();
+    await expect(fiche(page).getByRole("heading", { level: 3, name: "Trier les offres et voir pourquoi" })).toBeVisible();
+    await expect(fiche(page)).toContainText("Deux offres reconnues comme semblables tiennent sur une carte.");
+    await expect(fiche(page)).toContainText("Exemple fictif");
+    await page.keyboard.press("Escape");
+    await expect(fiche(page)).toBeHidden();
+    await expect(bouton).toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBe(avant.y);
+    expect(await bouton.boundingBox()).toEqual(avant.boite);
+  });
+
+  test("la croix, un clic à côté et le retour d’Android la ferment", async ({ page }) => {
+    const bouton = ligne(page, "Être relié à son conseiller");
+    for (const fermer of [
+      () => fiche(page).getByRole("button", { name: "Fermer" }).click(),
+      // Un point du voile, hors de la fiche.
+      () => page.mouse.click(2, 2),
+      // Le retour d'Android arrive à la page comme l'événement `cancel` du dialogue.
+      () => fiche(page).evaluate((d) => d.dispatchEvent(new Event("cancel", { cancelable: true }))),
+    ]) {
+      const y = await page.evaluate(() => scrollY);
+      await bouton.click();
+      await expect(fiche(page)).toBeVisible();
+      await expect(fiche(page)).toContainText("Aucun écran ne relie encore un candidat à son conseiller.");
+      await fermer();
+      await expect(fiche(page)).toBeHidden();
+      await expect(bouton).toBeFocused();
+      expect(await page.evaluate(() => scrollY)).toBe(y);
+    }
+  });
+
+  test("une étape qui ne fonctionne pas montre Aïo en chantier, sans scène", async ({ page }) => {
+    await ligne(page, "Demander de l’aide").click();
+    await expect(fiche(page).getByRole("img", { name: /En construction/ })).toBeVisible();
+    await expect(fiche(page).getByText("Exemple fictif")).toHaveCount(0);
+  });
+
+  test("animations réduites : la fiche s’ouvre et se ferme sans mouvement", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await ligne(page, "Suivre ses candidatures").click();
+    await expect(fiche(page)).toBeVisible();
+    expect(await fiche(page).evaluate((d) => d.getAnimations().length)).toBe(0);
+    await page.keyboard.press("Escape");
+    await expect(fiche(page)).toBeHidden();
+  });
+
+  test("à 360 px, rien ne déborde, fiche ouverte", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await ligne(page, "Adapter son CV").click();
+    await expect(fiche(page)).toBeVisible();
+    await policeChargee(page);
+    const depassement = await page.evaluate(() => ({
+      page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      fiche: document.querySelector<HTMLElement>("[data-dedans]")!.scrollWidth - document.querySelector<HTMLElement>("[data-dedans]")!.clientWidth,
+    }));
+    expect(depassement.page).toBeLessThanOrEqual(0);
+    expect(depassement.fiche).toBeLessThanOrEqual(0);
+  });
+
+  test("ne viole aucune règle axe, fiche ouverte", async ({ page }) => {
+    await ligne(page, "Suivre les événements").click();
+    await expect(fiche(page)).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).include("dialog").analyze();
+    expect(violations).toEqual([]);
   });
 });
 

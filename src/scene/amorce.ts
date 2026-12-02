@@ -5,7 +5,7 @@
 // Le seul script que reçoit tout visiteur de l'Accueil. Le texte et le
 // contact sont déjà lisibles : il décide ensuite si la 3D se charge. Sans
 // elle, la page reste la version en texte, chaque scène à l'état rangé.
-import { TEXTES, type Texte } from "./deroule.js";
+import { course as mesures, positionDe, progressionA, TEXTES, type Texte } from "./deroule.js";
 import type { Scene } from "./scene.js";
 
 declare global {
@@ -47,9 +47,13 @@ async function lancer() {
   const textes = [...document.querySelectorAll<HTMLElement>("[data-texte]")];
   const moments = [...document.querySelectorAll<HTMLElement>("[data-moment]")];
   const repere = document.querySelector<HTMLElement>("[data-repere]");
-  // Le fin de course : le bas de la piste atteint le bas de la fenêtre.
-  const course = () => piste.getBoundingClientRect().bottom + scrollY - innerHeight;
-  const progression = () => Math.min(1, Math.max(0, scrollY / Math.max(1, course())));
+  // La piste se mesure sur la hauteur au chargement : la barre d'adresse qui
+  // se replie ne la change pas.
+  const ecran = innerHeight;
+  const { total } = mesures(ecran);
+  piste.style.height = `${total + ecran}px`;
+  const course = () => total;
+  const progression = () => progressionA(scrollY, ecran);
   const dans = (p: number, nom: Texte) => p >= TEXTES[nom][0] && p < TEXTES[nom][1];
 
   function relayer() {
@@ -125,7 +129,7 @@ async function lancer() {
     texte.addEventListener("focusin", () => {
       if (!scene || texte.hasAttribute("data-visible")) return;
       const nom = texte.dataset.texte!.split(" ")[0] as Texte;
-      scrollTo({ top: TEXTES[nom][0] * course(), behavior: "instant" });
+      scrollTo({ top: positionDe(TEXTES[nom][0], ecran), behavior: "instant" });
     });
   }
   // La scène ne dessine que lorsqu'elle se voit.

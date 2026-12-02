@@ -96,6 +96,16 @@ function flou(interieur: string, exterieur: string) {
   return texture;
 }
 
+// Sur écran étroit, la scène se tient debout : deux colonnes en l'air, un
+// objet par famille.
+const ETAGERE_DEBOUT: Record<Famille, [number, number, number]> = {
+  tableur: [-1.45, 3.25, 0.98],
+  onglets: [1.45, 3.25, 0.98],
+  cv: [-1.5, 1.05, 0.95],
+  agenda: [1.4, 1.05, 0.92],
+  mails: [0, -0.85, 0.95],
+};
+
 export async function demarrer({ toile, progression, zone, police, tropLente }: Options): Promise<Scene> {
   const rendu = new WebGLRenderer({ canvas: toile, antialias: true, alpha: true, powerPreference: "high-performance" });
   let definition = Math.min(devicePixelRatio, 2);
@@ -233,9 +243,12 @@ export async function demarrer({ toile, progression, zone, police, tropLente }: 
     }
     // [largeur, hauteur, centre vertical] du désordre, de l'étagère, du suivi.
     type Cadre = [number, number, number];
-    const desordre: Cadre = large ? [12, 7.8, -1.2] : [8.8, 8.4, -1.2];
-    const etagere: Cadre = large ? [9.4, 7.8, -0.1] : [8.2, 7.8, -0.1];
-    const final: Cadre = large ? [8.4, 7.95, 0] : [7.5, 7.95, 0];
+    const desordre: Cadre = large ? [12, 7.8, -1.2] : [6.3, 8.6, -1.55];
+    const etagere: Cadre = large ? [9.4, 7.8, -0.1] : [5.9, 8.4, -0.1];
+    // Debout, la file passe au-dessus du suivi, qui prend toute la largeur ;
+    // la file partie, le suivi et Aïo reprennent la place qu'elle laisse.
+    const reprise = smoothstep(p, 0.85, 0.9);
+    const final: Cadre = large ? [8.4, 7.95, 0] : [5.05, lerp(9.5, 8, reprise), lerp(0.45, -0.25, reprise)];
     const melange = (k: 0 | 1 | 2) => lerp(desordre[k], lerp(etagere[k], final[k], enFile), rassemble);
     const echelle = Math.max(0.01, Math.min(((libre.x1 - libre.x0) * unite) / melange(0), ((libre.y1 - libre.y0) * unite) / melange(1)));
     plateau.scale.setScalar(echelle);
@@ -247,11 +260,11 @@ export async function demarrer({ toile, progression, zone, police, tropLente }: 
     plateau.rotation.x = damp(plateau.rotation.x, pointeur.y * 0.03 * (1 - rassemble), 8, dt);
 
     // Aïo : au milieu du tas, sous l'étagère, puis à côté du suivi.
-    const ax = lerp(0, large ? 2.95 : 2.65, enFile);
-    const ay = lerp(lerp(-1.45, -2.65, rassemble), -2.75, enFile) + Math.sin(temps * 1.57) * 0.03;
-    const taille = lerp(lerp(large ? 1.56 : 1.32, 1, rassemble), large ? 0.6 : 0.42, enFile);
-    const xSuivi = large ? -0.9 : -0.75;
-    const largeurSol = large ? 1 : 0.66;
+    const ax = lerp(0, large ? 2.95 : 0, enFile);
+    const ay = lerp(lerp(-1.45, large ? -2.65 : -2.95, rassemble), large ? -2.75 : -3.35, enFile) + Math.sin(temps * 1.57) * 0.03;
+    const taille = lerp(lerp(large ? 1.56 : 1.32, 1, rassemble), 0.6, enFile);
+    const xSuivi = large ? -0.9 : 0;
+    const largeurSol = large ? 1 : 0.46;
 
     let enVol = 0;
     let poidsEnVol = 0;
@@ -264,8 +277,8 @@ export async function demarrer({ toile, progression, zone, police, tropLente }: 
 
       // 1. Du sol à l'étagère : les doubles passent derrière le premier.
       const a = smoothstep(aligne, o.i * 0.02, 0.8 + o.i * 0.02);
-      const [ex, ey, ee] = PLACES_ETAGERE[o.famille];
-      pos.lerp(new Vector3(ex * (large ? 1 : 0.86), ey, o.premier ? 0 : -0.5), a);
+      const [ex, ey, ee] = (large ? PLACES_ETAGERE : ETAGERE_DEBOUT)[o.famille];
+      pos.lerp(new Vector3(ex, ey, o.premier ? 0 : -0.5), a);
       pos.z += Math.sin(a * Math.PI) * 0.9;
       echelleObjet = lerp(echelleObjet, Math.min(1, 2.3 / Math.max(o.l, o.h * 1.15)) * ee * (large ? 1 : 0.9), a);
       if (!o.premier) opacite *= 1 - smoothstep(a, 0.75, 1);
@@ -273,8 +286,11 @@ export async function demarrer({ toile, progression, zone, police, tropLente }: 
       // 2. La file, à côté du suivi.
       const rang = FAMILLES.indexOf(o.famille);
       const f = passe(p, [FILE[0] + o.i * 0.002, FILE[1] + o.i * 0.002]);
-      pos.lerp(new Vector3(large ? 2.75 : 2.55, 3.2 - rang * 1.16, o.premier ? 0 : -0.5), f);
-      echelleObjet = lerp(echelleObjet, Math.min(1.7 / o.l, 1 / o.h) * (large ? 1 : 0.85), f);
+      const place = large
+        ? new Vector3(2.75, 3.2 - rang * 1.16, o.premier ? 0 : -0.5)
+        : new Vector3((rang - 2) * 0.98, 4.65, o.premier ? 0 : -0.5);
+      pos.lerp(place, f);
+      echelleObjet = lerp(echelleObjet, large ? Math.min(1.7 / o.l, 1 / o.h) : Math.min(0.88 / o.l, 0.8 / o.h), f);
 
       // 3. Dans le suivi, chacune à son tour.
       const v = smoothstep(vols[o.famille], 0, 0.9);

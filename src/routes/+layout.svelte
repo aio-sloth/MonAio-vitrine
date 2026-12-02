@@ -9,6 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import Aio from "#lib/Aio.svelte";
+  import BasDePage from "#lib/accueil/BasDePage.svelte";
   import Contacter from "#lib/Contacter.svelte";
   import { EDITEUR, GITHUB } from "#lib/contact.js";
 
@@ -45,18 +46,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     {@render children()}
   </main>
 
-  <!-- Chaque page se termine par le contact. -->
+  <!-- Chaque page se termine par le contact. Sur l'Accueil, il porte le titre « Parlons de vos besoins » et le bas de page le suit. -->
   <section
     id="contact"
     aria-labelledby="contact-titre"
     class="flex flex-col items-start gap-4 border-t border-surface/15 py-10 md:py-14"
   >
-    <h2 id="contact-titre" class="text-3xl leading-tight md:text-4xl">Contact</h2>
+    <h2 id="contact-titre" class="text-3xl leading-tight md:text-4xl">
+      {accueil ? "Parlons de vos besoins" : "Contact"}
+    </h2>
     <p class="max-w-2xl text-lg text-surface">
       Écrivez pour parler des besoins de votre structure, d’une source ou du projet.
     </p>
     <Contacter />
   </section>
+
+  {#if accueil}<BasDePage />{/if}
 
   <footer class="flex flex-wrap items-center justify-between gap-x-5 py-3 text-sm text-soft">
     <span class="flex items-center gap-3">

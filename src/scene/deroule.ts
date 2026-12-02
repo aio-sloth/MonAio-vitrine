@@ -30,3 +30,35 @@ export const TEXTES = {
 } as const satisfies Record<string, Intervalle>;
 
 export type Texte = keyof typeof TEXTES;
+
+/** La course, en écrans : la 3D est raccourcie (#739). */
+export const ECRANS = 5;
+/** Le « ! » du déclic se joue sur une plage de défilement multipliée par ce facteur. */
+export const POINT = 10;
+
+/** Les distances de défilement de la course, mesurées sur la hauteur d'écran au chargement. */
+export function course(ecran: number) {
+  const base = ECRANS * ecran;
+  const debut = DECLIC[0] * base;
+  const plage = (DECLIC[1] - DECLIC[0]) * base;
+  return { base, debut, plage, total: base + (POINT - 1) * plage };
+}
+
+/** La part de la course (0 à 1) que montre la scène à ce défilement. */
+export function progressionA(y: number, ecran: number): number {
+  const { base, debut, plage } = course(ecran);
+  const enPlus = (POINT - 1) * plage;
+  const p =
+    y < debut ? y / base
+    : y < debut + POINT * plage ? DECLIC[0] + (y - debut) / (POINT * base)
+    : (y - enPlus) / base;
+  return Math.min(1, Math.max(0, p));
+}
+
+/** Le défilement où la scène est à la part `p` : l'inverse de `progressionA`. */
+export function positionDe(p: number, ecran: number): number {
+  const { base, debut, plage } = course(ecran);
+  if (p < DECLIC[0]) return p * base;
+  if (p < DECLIC[1]) return debut + (p - DECLIC[0]) * POINT * base;
+  return p * base + (POINT - 1) * plage;
+}
