@@ -490,7 +490,7 @@ test.describe("la page Démo", () => {
     ]);
     await expect(offres.first()).toContainText("Rennes");
     await expect(offres.nth(1)).toContainText("Nantes");
-    await expect(offres.first()).toContainText("2 compétences sur 3 demandées dans votre profil");
+    await expect(offres.first()).toContainText("2 compétences de votre profil sur 3 demandées");
     await expect(offres.first()).toContainText("Salaire dans votre fourchette");
     await expect(offres.nth(1)).toContainText("Lieu à vérifier");
     await expect(offres.nth(2)).toContainText("Demande 36 mois d’expérience");

@@ -131,7 +131,7 @@ export function dire(raison: Raison): string {
     case "competences":
       return raison.demandees === 0
         ? "Aucune compétence demandée"
-        : `${raison.declarees} compétence${raison.declarees > 1 ? "s" : ""} sur ${raison.demandees} demandée${raison.demandees > 1 ? "s" : ""} dans votre profil`;
+        : `${raison.declarees} compétence${raison.declarees > 1 ? "s" : ""} de votre profil sur ${raison.demandees} demandée${raison.demandees > 1 ? "s" : ""}`;
     case "experience_demandee":
       return `Demande ${raison.mois} mois d’expérience`;
     case "exigence_non_remplie":
