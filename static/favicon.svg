@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-96 -96 192 192">
-  <circle r="96" fill="#d92a63"/>
-  <clipPath id="v"><circle r="73"/></clipPath>
-  <circle r="73" fill="#fde8ef"/>
+  <clipPath id="v"><circle r="76"/></clipPath>
+  <circle r="80" fill="#fde8ef"/>
   <g clip-path="url(#v)" fill="#b8204f">
     <g transform="translate(-37,-13) rotate(-28)"><rect x="-92" y="-22" width="106" height="44" rx="22"/></g>
     <g transform="scale(-1,1) translate(-37,-13) rotate(-28)"><rect x="-92" y="-22" width="106" height="44" rx="22"/></g>
   </g>
+  <circle r="84.5" fill="none" stroke="#d92a63" stroke-width="23"/>
   <g fill="#0f1319"><ellipse cx="-42" cy="-10" rx="7" ry="8.5"/><ellipse cx="42" cy="-10" rx="7" ry="8.5"/></g>
   <path d="M-13 6 Q0 -2 13 6 Q8 20 0 20 Q-8 20 -13 6Z" fill="#0f1319"/>
   <path d="M-22 32 Q0 46 22 32" fill="none" stroke="#0f1319" stroke-width="5" stroke-linecap="round"/>
