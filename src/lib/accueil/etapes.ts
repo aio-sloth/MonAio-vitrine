@@ -53,7 +53,8 @@ export const ETAPES: Etape[] = [
   {
     nom: "Trier les offres et voir pourquoi", etat: "Fonctionne",
     situation: "Il faut relire plusieurs sites, et on croise la même offre deux fois.",
-    fait: "MonAïo réunit les offres de ses sources, les trie et donne ses raisons, sans les noter. Deux offres reconnues comme semblables tiennent sur une carte. Il lit aussi des offres à la source, dans les logiciels de recrutement des employeurs suivis sur votre installation.",
+    fait: "MonAïo réunit les offres de ses sources, les trie et donne ses raisons, sans les noter. Deux offres reconnues comme semblables tiennent sur une carte.",
+    manque: "La lecture des offres à la source, dans les logiciels de recrutement des employeurs, n’a pas encore été essayée.",
     saynete: `<div class="carte pose"><b>Développeuse web (H/F)</b>Atelier Girouette, Lyon<br><span class="puce vient d2">3 des 4 compétences demandées</span></div>
       <div class="carte pose d1"><b>Intégrateur ou intégratrice web</b>Studio Marmotte<br><span class="puce vient d3">2 des 4 compétences demandées</span><span class="puce vient d4">1 an d’expérience demandé</span></div>`,
   },
