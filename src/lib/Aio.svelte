@@ -5,8 +5,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <script lang="ts">
-  // Aïo, le paresseux de MonAïo : sa tête au repos, recopiée du produit
-  // (`frontend/src/lib/ui/Aio.svelte`). Pure illustration : le lecteur
+  // Aïo, le paresseux de MonAïo : sa tête au repos, tirée du produit
+  // (`frontend/src/lib/ui/Aio.svelte`), bord corrigé (#747 : disque 80, découpe
+  // 76, anneau par-dessus ; le produit garde l’ancien). Pure illustration : le lecteur
   // d'écran ne la voit pas. `static/favicon.svg` reprend le même dessin.
   type Props = { class?: string };
 
