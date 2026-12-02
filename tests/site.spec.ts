@@ -129,7 +129,7 @@ test.describe("les trois onglets", () => {
   test("« Découvrir l’outil » et « Démo » disent leur état", async ({ page }) => {
     for (const chemin of ["/decouvrir/", "/demo/"]) {
       await page.goto(chemin);
-      await expect(page.getByRole("main")).toContainText("Prévue.");
+      await expect(page.getByRole("main")).toContainText(chemin === "/demo/" ? "prévue." : "Prévue.");
     }
   });
 
@@ -464,4 +464,57 @@ test("aucun lien interne ni fichier n’est cassé", async ({ page, baseURL }) =
   }
   expect(casses).toEqual([]);
   expect(vues.size).toBeGreaterThanOrEqual(PAGES.length);
+});
+
+test.describe("la page Démo", () => {
+  // Sans JavaScript : la liste triée est dans le HTML reçu.
+  const liste = (page: Page) =>
+    page.getByRole("list").filter({ has: page.getByRole("heading", { level: 3 }) });
+
+  test("trie les offres fictives et dit pourquoi, même sans JavaScript", async ({
+    browser,
+    baseURL,
+  }) => {
+    const contexte = await browser.newContext({ javaScriptEnabled: false, baseURL });
+    const page = await contexte.newPage();
+    await page.goto("/demo/");
+    const offres = liste(page).first().getByRole("listitem").filter({
+      has: page.getByRole("heading", { level: 3 }),
+    });
+    // Les compétences pèsent le plus, puis l'expérience, l'âge et le salaire.
+    await expect(offres.getByRole("heading", { level: 3 })).toHaveText([
+      "Développeur back-end Python",
+      "Développeur back-end Python",
+      "Administrateur systèmes Linux",
+      "Développeur full stack",
+      "Alternance développeur web",
+      "Ingénieur DevOps",
+    ]);
+    await expect(offres.first()).toContainText("Rennes");
+    await expect(offres.nth(1)).toContainText("Nantes");
+    await expect(offres.first()).toContainText("2 compétences sur 3 demandées dans votre profil");
+    await expect(offres.first()).toContainText("Salaire dans votre fourchette");
+    await expect(offres.nth(1)).toContainText("Lieu à vérifier");
+    await expect(offres.nth(2)).toContainText("Demande 36 mois d’expérience");
+    await expect(offres.nth(4)).toContainText("Peu de candidats");
+    await expect(offres.nth(4)).toContainText("Débutant accepté");
+    await contexte.close();
+  });
+
+  test("n’affiche aucune note", async ({ page }) => {
+    await page.goto("/demo/");
+    const texte = await page.getByRole("main").innerText();
+    expect(texte).not.toMatch(/\bscore\b|\bpoints?\b|\d\s*\/\s*(5|10|100)\b|\d\s*%/i);
+  });
+
+  test("note et affiche la version d’origine du classement", async ({ page }) => {
+    await page.goto("/demo/");
+    await expect(page.getByRole("main")).toContainText("classement.py, commit f2738ea du produit");
+    await expect(page.getByRole("main")).toContainText("Offres, entreprises et salaires inventés");
+  });
+
+  test("annonce l’instance d’essai comme prévue", async ({ page }) => {
+    await page.goto("/demo/");
+    await expect(page.getByRole("main")).toContainText("Instance d’essai sur demande : prévue.");
+  });
 });
