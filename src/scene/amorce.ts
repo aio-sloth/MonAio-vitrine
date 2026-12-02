@@ -51,7 +51,6 @@ async function lancer() {
   // se replie ne la change pas.
   const ecran = innerHeight;
   const { total } = mesures(ecran);
-  piste.style.height = `${total + ecran}px`;
   const course = () => total;
   const progression = () => progressionA(scrollY, ecran);
   const dans = (p: number, nom: Texte) => p >= TEXTES[nom][0] && p < TEXTES[nom][1];
@@ -92,9 +91,10 @@ async function lancer() {
   }
 
   // Le contenu qui suit ne doit pas se déplacer sous les yeux de qui lit déjà plus bas.
-  const suite = piste.nextElementSibling as HTMLElement | null;
+  const suite = (piste.closest("section")?.nextElementSibling ?? null) as HTMLElement | null;
   const avant = suite?.getBoundingClientRect().top ?? 0;
   const plusBas = scrollY > innerHeight / 2;
+  piste.style.height = `${total + ecran}px`;
   racine.classList.add("avec-scene");
   if (plusBas && suite) scrollBy({ top: suite.getBoundingClientRect().top - avant, behavior: "instant" });
   relayer();
@@ -105,6 +105,7 @@ async function lancer() {
     scene = undefined;
     removeEventListener("scroll", relayer);
     racine.classList.remove("avec-scene");
+    piste.style.removeProperty("height");
     racine.style.removeProperty("--sortie");
     for (const element of [...textes, ...moments]) {
       element.removeAttribute("data-visible");

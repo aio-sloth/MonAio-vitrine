@@ -297,3 +297,13 @@ test("au clavier, le contact du premier écran revient à l’écran avec le foc
   await page.getByRole("link", { name: "Parler de vos besoins" }).first().focus();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
+
+test("la 3D qui arrive ne déplace pas la barre d’avancement sous les yeux de qui la lit", async ({ page }) => {
+  await page.addInitScript(() => (window.forcerScene = true));
+  // Avant que la page ait fini de charger, donc avant que le script de la 3D agisse.
+  await page.goto("/#avancement", { waitUntil: "domcontentloaded" });
+  const titre = page.getByRole("heading", { level: 2, name: "Où en est MonAïo" });
+  const avant = (await titre.boundingBox())!.y;
+  await page.waitForFunction(() => !!window.sceneAio, null, { timeout: 30_000 });
+  expect(Math.abs((await titre.boundingBox())!.y - avant)).toBeLessThanOrEqual(2);
+});

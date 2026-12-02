@@ -409,9 +409,10 @@ html {
 }
 
 /* On floute la page elle-même, pas le voile : un `backdrop-filter` saccade
-   dans Firefox sans accélération matérielle. Mesure à refaire à la main si
-   ce flou change (prototype-accueil/NOTES.md). */
-html:has(dialog[open]) :is(header, main > :not(dialog), #contact, footer) {
+   dans Firefox sans accélération matérielle (mesuré à la main : 19 ms par
+   image en moyenne avec le flou sur le voile, 10 ms avec le flou sur la
+   page). Mesure à refaire si ce flou change. */
+html:has(dialog[open]) :is(header, main > :not(dialog), #contact, #acces, #principes, #heberger, footer) {
   filter: blur(6px);
 }
 
