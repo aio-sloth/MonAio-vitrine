@@ -18,9 +18,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
   // Les trois onglets. Les chemins se résolvent à l'affichage.
   const ONGLETS = [
-    { chemin: "/", route: "/", nom: "Accueil" },
-    { chemin: "/decouvrir", route: "/decouvrir", nom: "Découvrir l’outil" },
-    { chemin: "/demo", route: "/demo", nom: "Démo" },
+    { route: "/", nom: "Accueil" },
+    { route: "/decouvrir", nom: "Découvrir l’outil" },
+    { route: "/demo", nom: "Démo" },
   ] as const;
 
   const lien =
@@ -33,7 +33,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <nav aria-label="Principale" class="flex gap-x-4 min-[26rem]:gap-x-6">
       {#each ONGLETS as onglet (onglet.route)}
         <a
-          href={onglet.chemin === "/" ? resolve("/") : `${resolve(onglet.chemin)}/`}
+          href={onglet.route === "/" ? resolve("/") : `${resolve(onglet.route)}/`}
           aria-current={page.route.id === onglet.route ? "page" : undefined}
           class="{lien} aria-[current=page]:border-accent">{onglet.nom}</a
         >

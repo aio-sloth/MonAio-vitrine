@@ -114,7 +114,7 @@ test.describe("les trois onglets", () => {
     }
   });
 
-  test("tiennent sur une ligne à 360 px", async ({ page }) => {
+  test("tiennent dans la largeur à 360 px", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto("/decouvrir/");
     await policeChargee(page);
