@@ -625,30 +625,69 @@ html:has(dialog[open]) :is(header, main > :not(dialog), #contact, #acces, #princ
     font-weight: 600;
   }
 
-  .pose {
-    animation: pose 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-
-  .vient {
-    animation: vient 0.35s ease both;
-  }
-
+  /* L'état de base est l'état final : sans script, avec moins d'animations
+     ou sur un appareil qui peine, la saynète se lit posée. */
   .masque {
-    animation: masque 0.6s ease 1.2s both;
+    opacity: 0.38;
+    text-decoration: line-through;
   }
 
-  .d1 { animation-delay: 0.6s; }
-  .d2 { animation-delay: 1.3s; }
-  .d3 { animation-delay: 2s; }
-  .d4 { animation-delay: 2.7s; }
+  .commandes {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  &[data-pause] * {
+    animation-play-state: paused !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.avec-fiches:not(.calme) .scene {
+    .pose {
+      animation: pose 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .vient {
+      animation: vient 0.35s ease both;
+    }
+
+    .masque {
+      animation: masque 0.6s ease 1.2s both;
+    }
+
+    .d1 { animation-delay: 0.6s; }
+    .d2 { animation-delay: 1.3s; }
+    .d3 { animation-delay: 2s; }
+    .d4 { animation-delay: 2.7s; }
+
+    /* Aïo en chantier : le panneau se balance, sans fin ; la pause l'arrête. */
+    .aio-fiche {
+      transform-origin: 50% 8%;
+      animation: balance 2.6s ease-in-out infinite alternate;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene .commandes {
+    display: none;
+  }
+}
+
+html.calme .scene .commandes {
+  display: none;
 }
 
 .scene-chantier {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
 }
 
 .aio-fiche {
+  margin-block: 0.6rem;
   width: 10.5rem;
   aspect-ratio: 248 / 354;
 }
@@ -656,6 +695,11 @@ html:has(dialog[open]) :is(header, main > :not(dialog), #contact, #acces, #princ
 @keyframes pose {
   from { opacity: 0; transform: translateY(-26px) rotate(-3deg); }
   to { opacity: 1; transform: none; }
+}
+
+@keyframes balance {
+  from { transform: rotate(-2.5deg); }
+  to { transform: rotate(2.5deg); }
 }
 
 @keyframes vient {
@@ -682,12 +726,5 @@ html:has(dialog[open]) :is(header, main > :not(dialog), #contact, #acces, #princ
 @media (prefers-reduced-motion: reduce) {
   .fiche::backdrop {
     animation: none !important;
-  }
-
-  .scene .pose,
-  .scene .vient,
-  .scene .masque {
-    animation-duration: 0.01ms;
-    animation-delay: 0s;
   }
 }

@@ -8,6 +8,23 @@
 // fiche, qui se ferme par la croix, Échap, un clic à côté ou le retour
 // d'Android. Le focus revient à la ligne, et la page ne bouge pas.
 
+declare global {
+  interface Window {
+    /** Posé par les tests : ouvrir la couture des rectangles. */
+    forcerScene?: boolean;
+    /** La couture des tests : les rectangles de la saynète ouverte. */
+    saynetes?: Saynetes;
+  }
+}
+
+type Rect = { x0: number; y0: number; x1: number; y1: number };
+type Saynetes = {
+  /** Aïo en chantier (s'il y est) et les objets de la saynète, à l'écran. */
+  releve(): { aio: Rect | null; objets: Rect[] };
+  /** Pose la figure sur le récit, pour vérifier que le contrôle voit la collision. */
+  temoin(collision: "texte" | null): void;
+};
+
 const racine = document.documentElement;
 const fiche = document.querySelector<HTMLDialogElement>("[data-fiche]");
 const dedans = fiche?.querySelector<HTMLElement>("[data-dedans]");
@@ -37,13 +54,21 @@ function contenu(li: HTMLElement, nom: string, etat: string): HTMLElement[] {
   situe.textContent = etat;
 
   const image = detail.querySelector("figure") ?? (chantier?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined);
-  const plateau = image?.querySelector("[data-plateau]");
-  if (plateau) {
-    const rejouer = document.createElement("button");
-    rejouer.type = "button";
-    rejouer.dataset.revoir = "";
-    rejouer.textContent = "Rejouer";
-    image?.querySelector("figcaption")?.append(rejouer);
+  if (image) {
+    // Une scène qui bouge se met en pause (WCAG 2.2.2) ; une saynète se rejoue.
+    const legende = image.querySelector("figcaption") ?? image.appendChild(document.createElement("figcaption"));
+    const bouton = (donnee: string, texte: string) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset[donnee] = "";
+      b.textContent = texte;
+      return b;
+    };
+    const commandes = document.createElement("span");
+    commandes.className = "commandes";
+    commandes.append(bouton("pause", "Pause"));
+    if (image.querySelector("[data-plateau]")) commandes.append(bouton("revoir", "Rejouer"));
+    legende.append(commandes);
   }
   const blocs = document.createElement("div");
   blocs.className = "blocs";
@@ -120,12 +145,51 @@ function demarrer(fiche: HTMLDialogElement) {
     if (departDehors && dehors(ev)) fermer();
     const cible = ev.target as Element;
     if (cible.closest("[data-fermer]")) fermer();
+    const figure = fiche.querySelector<HTMLElement>(".scene");
+    if (cible.closest("[data-pause]") && figure) {
+      const enPause = figure.toggleAttribute("data-pause");
+      cible.closest("[data-pause]")!.textContent = enPause ? "Reprendre" : "Pause";
+    }
     const plateau = cible.closest("[data-revoir]") && fiche.querySelector("[data-plateau]");
-    // Rejouer : des copies neuves relancent les animations.
-    if (plateau) plateau.replaceChildren(...[...plateau.children].map((c) => c.cloneNode(true)));
+    // Rejouer : des copies neuves relancent les animations, hors pause.
+    if (plateau && figure) {
+      figure.removeAttribute("data-pause");
+      figure.querySelector("[data-pause]")!.textContent = "Pause";
+      plateau.replaceChildren(...[...plateau.children].map((c) => c.cloneNode(true)));
+    }
   });
-  // Le texte se range : la fiche le montre.
+  // Le texte se range : la fiche le montre. Un appareil qui peine, ou qui
+  // économise les données, voit chaque saynète posée, comme avec moins d'animations.
+  const n = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+  if (n.connection?.saveData || (n.deviceMemory !== undefined && n.deviceMemory <= 2)) racine.classList.add("calme");
   racine.classList.add("avec-fiches");
+  if (window.forcerScene) window.saynetes = couture(fiche);
+}
+
+function couture(fiche: HTMLDialogElement): Saynetes {
+  const rect = (e: Element): Rect => {
+    const b = e.getBoundingClientRect();
+    return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom };
+  };
+  return {
+    releve: () => {
+      const aio = fiche.querySelector("[data-aio]");
+      return {
+        aio: aio ? rect(aio) : null,
+        objets: [...fiche.querySelectorAll("[data-plateau] > *")].map(rect),
+      };
+    },
+    temoin: (collision) => {
+      const figure = fiche.querySelector<HTMLElement>(".scene");
+      const recit = fiche.querySelector(".recit");
+      if (!figure || !recit) return;
+      figure.style.translate = "";
+      if (!collision) return;
+      const f = figure.getBoundingClientRect();
+      const r = recit.getBoundingClientRect();
+      figure.style.translate = `${r.left - f.left}px ${r.top - f.top}px`;
+    },
+  };
 }
 
 if (fiche && dedans) demarrer(fiche);

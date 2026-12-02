@@ -36,9 +36,10 @@ export const ETAPES: Etape[] = [
     nom: "Suivre ses candidatures au même endroit", etat: "Fonctionne",
     situation: "On tient un tableur qui prend du retard. La date d’un entretien reste dans un e-mail, et on finit par chercher où l’on a postulé.",
     fait: "Vos candidatures tiennent dans un seul suivi, y compris celles faites ailleurs, ajoutées à la main. Chacune garde son état, son historique daté et vos notes. Un entretien prend une date. Une candidature spontanée sans réponse passe dans les relances au bout de 7 jours.",
-    saynete: `<div class="carte"><b>Développeuse web</b>Atelier Girouette <span class="puce">Envoyée</span></div>
-      <div class="carte pose d1"><b>Intégratrice web</b>Studio Marmotte, ajoutée à la main<br><span class="puce vient d2">Entretien le 7 décembre</span></div>
-      <div class="carte pose d4">Note : « Préparer deux exemples de refonte. »</div>`,
+    saynete: `<div class="carte"><b>Développeuse web</b>ESN fictive<span class="puce vient">Site d’offres</span></div>
+      <div class="carte pose d1"><b>Intégratrice web</b>PME fictive<span class="puce vient d1">Ajoutée à la main</span></div>
+      <div class="carte pose d2"><b>Alternance en développement web</b>Association fictive<span class="puce vient d2">Salon</span></div>
+      <div class="carte pose d3"><b>Mon suivi, 3 candidatures</b><span class="puce vient d3">Entretien le 7 décembre</span><span class="puce vient d4">Une note</span></div>`,
   },
   {
     nom: "Adapter son CV et garder la version envoyée", etat: "Fonctionne",

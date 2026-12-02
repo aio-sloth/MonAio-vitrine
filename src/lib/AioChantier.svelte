@@ -28,6 +28,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   </svg>
 {:else}
   <svg
+    data-aio
     viewBox="-124 -150 248 354"
     class={classe}
     role={titre ? "img" : undefined}
