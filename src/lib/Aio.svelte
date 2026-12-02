@@ -18,9 +18,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </script>
 
 <svg aria-hidden="true" viewBox="-96 -96 192 192" class={classe}>
-  <circle r="96" class="fill-accent" />
-  <clipPath id={decoupe}><circle r="73" /></clipPath>
-  <circle r="73" class="fill-accent-soft" />
+  <clipPath id={decoupe}><circle r="76" /></clipPath>
+  <circle r="80" class="fill-accent-soft" />
   <g clip-path="url(#{decoupe})" class="fill-accent-strong">
     <g transform="translate(-37,-13) rotate(-28)">
       <rect x="-92" y="-22" width="106" height="44" rx="22" />
@@ -29,6 +28,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <rect x="-92" y="-22" width="106" height="44" rx="22" />
     </g>
   </g>
+  <circle r="84.5" fill="none" stroke-width="23" class="stroke-accent" />
   <g class="fill-ink">
     <ellipse cx="-42" cy="-10" rx="7" ry="8.5" />
     <ellipse cx="42" cy="-10" rx="7" ry="8.5" />
