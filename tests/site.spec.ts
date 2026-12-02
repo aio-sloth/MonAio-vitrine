@@ -466,6 +466,8 @@ test.describe("les étapes de la barre d’avancement s’ouvrent au premier pla
   test("ne viole aucune règle axe, fiche ouverte", async ({ page }) => {
     await ligne(page, "Suivre les événements").click();
     await expect(fiche(page)).toBeVisible();
+    // Le fondu d'ouverture mélange les couleurs : on attend qu'il finisse.
+    await fiche(page).evaluate((d) => Promise.all(d.getAnimations({ subtree: true }).filter((a) => a.effect!.getComputedTiming().iterations !== Infinity).map((a) => a.finished)));
     const { violations } = await new AxeBuilder({ page }).include("dialog").analyze();
     expect(violations).toEqual([]);
   });

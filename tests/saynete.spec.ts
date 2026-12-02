@@ -90,6 +90,15 @@ test.describe("la saynète du suivi", () => {
     await expect(fiche(page).getByRole("button", { name: "Pause" })).toBeVisible();
   });
 
+  test("un clic sur la saynète en pause ne la relance pas", async ({ page }) => {
+    await ouvrir(page, "Suivre ses candidatures");
+    await fiche(page).getByRole("button", { name: "Pause" }).click();
+    await fiche(page).getByText("Mon suivi, 3 candidatures").click();
+    await expect(fiche(page).getByRole("button", { name: "Reprendre" })).toBeVisible();
+    await expect(fiche(page).getByText("Mon suivi, 3 candidatures")).toBeVisible();
+    expect(await etats(page)).not.toContain("running");
+  });
+
   test("animations réduites : l’état final, fixe, sans commandes", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await ouvrir(page, "Suivre ses candidatures");

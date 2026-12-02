@@ -146,15 +146,14 @@ function demarrer(fiche: HTMLDialogElement) {
     const cible = ev.target as Element;
     if (cible.closest("[data-fermer]")) fermer();
     const figure = fiche.querySelector<HTMLElement>(".scene");
-    if (cible.closest("[data-pause]") && figure) {
-      const enPause = figure.toggleAttribute("data-pause");
-      cible.closest("[data-pause]")!.textContent = enPause ? "Reprendre" : "Pause";
-    }
+    // Le bouton, pas la figure : en pause, la figure porte aussi `data-pause`.
+    const pause = cible.closest("button[data-pause]");
+    if (pause && figure) pause.textContent = figure.toggleAttribute("data-pause") ? "Reprendre" : "Pause";
     const plateau = cible.closest("[data-revoir]") && fiche.querySelector("[data-plateau]");
     // Rejouer : des copies neuves relancent les animations, hors pause.
     if (plateau && figure) {
       figure.removeAttribute("data-pause");
-      figure.querySelector("[data-pause]")!.textContent = "Pause";
+      figure.querySelector("button[data-pause]")!.textContent = "Pause";
       plateau.replaceChildren(...[...plateau.children].map((c) => c.cloneNode(true)));
     }
   });
