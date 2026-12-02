@@ -11,7 +11,7 @@
 
 // Le commit du produit où la copie a été comparée, affiché sur la Démo :
 // à changer à chaque mise à jour, après avoir rejoué le jeu de cas.
-export const VERSION_ORIGINE = "classement.py, commit f2738ea du produit";
+export const VERSION_ORIGINE = "f2738ea";
 
 export type Nature = "permis" | "langue";
 
@@ -174,7 +174,7 @@ export function ordonner<O extends OffreAClasser>(
     .sort(
       (a, b) =>
         a.classement.rang - b.classement.rang ||
-        decroissant(a.offre.date_creation, b.offre.date_creation) ||
+        Date.parse(b.offre.date_creation) - Date.parse(a.offre.date_creation) ||
         decroissant(a.offre.id, b.offre.id),
     );
 }

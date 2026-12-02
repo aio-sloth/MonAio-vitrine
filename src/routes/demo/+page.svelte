@@ -20,8 +20,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <article class="max-w-3xl py-8">
   <h1 class="text-[clamp(2rem,4vw,3rem)] leading-tight">Démo</h1>
   <p class="mt-4 text-lg text-soft">
-    Six offres fictives, triées pour un profil fictif. MonAïo montre l’ordre et ses raisons, jamais
-    une note.
+    Six offres fictives, triées pour un profil fictif. La page montre l’ordre et les raisons, sans
+    note.
   </p>
 
   <section aria-labelledby="profil-titre" class="mt-8">
@@ -37,7 +37,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           <h3 class="text-xl leading-snug font-bold">{offre.intitule}</h3>
           <p class="text-soft">{offre.entreprise} · {offre.lieu} · {offre.contrat}</p>
           <ul class="mt-2 flex flex-col gap-1 text-surface">
-            {#each classement.raisons as raison (raison.type + ("code" in raison ? raison.code : ""))}
+            {#each classement.raisons as raison, i (i)}
               <li>{dire(raison)}</li>
             {/each}
           </ul>
@@ -45,8 +45,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       {/each}
     </ol>
     <p class="mt-6 text-sm text-soft">
-      Offres, entreprises et salaires inventés. Le tri vient du classement du produit, porté tel
-      quel : {VERSION_ORIGINE}.
+      Offres, entreprises et salaires inventés. Ce tri copie celui de MonAïo, sans changement.
+      Version d’origine du classement : {VERSION_ORIGINE}.
     </p>
   </section>
 

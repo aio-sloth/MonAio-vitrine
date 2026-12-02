@@ -126,11 +126,9 @@ test.describe("les trois onglets", () => {
     }
   });
 
-  test("« Découvrir l’outil » et « Démo » disent leur état", async ({ page }) => {
-    for (const chemin of ["/decouvrir/", "/demo/"]) {
-      await page.goto(chemin);
-      await expect(page.getByRole("main")).toContainText(chemin === "/demo/" ? "prévue." : "Prévue.");
-    }
+  test("« Découvrir l’outil » dit son état", async ({ page }) => {
+    await page.goto("/decouvrir/");
+    await expect(page.getByRole("main")).toContainText("Prévue.");
   });
 
   test("ne proposent plus « Nous écrire » en haut", async ({ page }) => {
@@ -509,7 +507,7 @@ test.describe("la page Démo", () => {
 
   test("note et affiche la version d’origine du classement", async ({ page }) => {
     await page.goto("/demo/");
-    await expect(page.getByRole("main")).toContainText("classement.py, commit f2738ea du produit");
+    await expect(page.getByRole("main")).toContainText("Version d’origine du classement : f2738ea");
     await expect(page.getByRole("main")).toContainText("Offres, entreprises et salaires inventés");
   });
 
