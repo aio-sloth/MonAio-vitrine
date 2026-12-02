@@ -5,7 +5,7 @@
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "engines": {
-    "node": ">=22.17"
+    "node": ">=22.18"
   },
   "scripts": {
     "scene": "vite build -c vite.scene.config.ts",
@@ -13,7 +13,8 @@
     "build": "npm run scene && vite build",
     "servir": "node tests/servir.js",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "test": "npm run build && playwright test"
+    "test:unitaire": "node --test \"tests/classement/*.test.ts\"",
+    "test": "npm run test:unitaire && npm run build && playwright test"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

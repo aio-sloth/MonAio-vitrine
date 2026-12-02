@@ -1,0 +1,1149 @@
+{
+  "a_lire": "Le jeu de cas du classement du feed (#312). Indépendant du langage : le backend l'exécute, le client de bureau l'exécutera sur les offres qu'il lit. Chaque cas donne un profil, des offres, la date de référence, l'ordre attendu (de la première offre du feed à la dernière) et les raisons attendues de chaque offre, dans leur ordre. Les compétences sont des identifiants du référentiel ; les salaires sont annuels bruts, en euros ; une borne absente vaut null. L'expérience exigée d'une offre se compte en mois, absente quand elle n'en exige pas ; les années d'expérience du profil sont absentes quand il n'en déclare pas ; débutant accepté vaut false quand il est absent. Les exigences d'une offre (permis ou langue) portent le code et le libellé du référentiel de France Travail et leur niveau, exigée ou seulement souhaitée ; absentes, l'offre n'en a aucune. Les permis du profil sont absents quand il n'en dit rien, une liste vide quand il n'en a aucun ; ses langues, absentes ou vides, ne disent rien. Le français (code FR) n'est jamais une exigence non remplie : toutes les offres sont en France. Une offre sans appellation (sans_appellation vaut false quand il est absent) se lit après toute offre qui en porte une : le profil vise toujours au moins un poste, sans quoi le feed est vide. L'ordre se lit du rang, puis de la date de création la plus récente, puis de l'identifiant le plus grand. Aucun cas ne met deux offres au même rang et à la même date de création : chaque implémentation tire ses identifiants à sa façon, et aucun ordre attendu n'en dépend.",
+  "cas": [
+    {
+      "nom": "les compétences déclarées classent par paliers : toutes, au moins la moitié, moins de la moitié, aucune",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": ["python", "docker", "postgresql"],
+        "salaire_min": null,
+        "salaire_max": null
+      },
+      "offres": [
+        {
+          "id": "aucune",
+          "competences_demandees": ["java", "spring"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z"
+        },
+        {
+          "id": "une-sur-trois",
+          "competences_demandees": ["python", "java", "spring"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z"
+        },
+        {
+          "id": "toutes",
+          "competences_demandees": ["python", "docker"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-01T09:00:00Z"
+        },
+        {
+          "id": "deux-sur-trois",
+          "competences_demandees": ["python", "docker", "kubernetes"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z"
+        }
+      ],
+      "ordre_attendu": ["toutes", "deux-sur-trois", "une-sur-trois", "aucune"],
+      "raisons_attendues": {
+        "toutes": [{ "type": "competences", "declarees": 2, "demandees": 2 }],
+        "deux-sur-trois": [{ "type": "competences", "declarees": 2, "demandees": 3 }],
+        "une-sur-trois": [{ "type": "competences", "declarees": 1, "demandees": 3 }],
+        "aucune": [{ "type": "competences", "declarees": 0, "demandees": 2 }]
+      }
+    },
+    {
+      "nom": "la moitié exacte compte avec plus de la moitié ; une offre sans compétence reconnue reste au milieu, devant moins de la moitié",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": ["python", "docker", "postgresql"],
+        "salaire_min": null,
+        "salaire_max": null
+      },
+      "offres": [
+        {
+          "id": "aucune",
+          "competences_demandees": ["java"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z"
+        },
+        {
+          "id": "deux-sur-six",
+          "competences_demandees": ["python", "docker", "java", "spring", "go", "rust"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-11T09:00:00Z"
+        },
+        {
+          "id": "sans-competence",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-02T09:00:00Z"
+        },
+        {
+          "id": "trois-sur-six",
+          "competences_demandees": ["python", "docker", "postgresql", "java", "spring", "go"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-01T09:00:00Z"
+        },
+        {
+          "id": "deux-sur-trois",
+          "competences_demandees": ["python", "docker", "java"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-09-30T12:00:00Z"
+        },
+        {
+          "id": "toutes",
+          "competences_demandees": ["postgresql"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-09-30T09:00:00Z"
+        }
+      ],
+      "ordre_attendu": ["toutes", "trois-sur-six", "deux-sur-trois", "sans-competence", "deux-sur-six", "aucune"],
+      "raisons_attendues": {
+        "toutes": [{ "type": "competences", "declarees": 1, "demandees": 1 }],
+        "trois-sur-six": [{ "type": "competences", "declarees": 3, "demandees": 6 }],
+        "deux-sur-trois": [{ "type": "competences", "declarees": 2, "demandees": 3 }],
+        "sans-competence": [{ "type": "competences", "declarees": 0, "demandees": 0 }],
+        "deux-sur-six": [{ "type": "competences", "declarees": 2, "demandees": 6 }],
+        "aucune": [{ "type": "competences", "declarees": 0, "demandees": 1 }]
+      }
+    },
+    {
+      "nom": "sans compétence du référentiel dans le profil, les compétences ne classent rien",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": [],
+        "salaire_min": null,
+        "salaire_max": null
+      },
+      "offres": [
+        {
+          "id": "sans-competence",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-01T09:00:00Z"
+        },
+        {
+          "id": "recente",
+          "competences_demandees": ["python", "docker"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z"
+        }
+      ],
+      "ordre_attendu": ["recente", "sans-competence"],
+      "raisons_attendues": {
+        "recente": [{ "type": "competences", "declarees": 0, "demandees": 2 }],
+        "sans-competence": [{ "type": "competences", "declarees": 0, "demandees": 0 }]
+      }
+    },
+    {
+      "nom": "à compétences égales, le salaire dans la fourchette passe devant l'inconnu, qui passe devant le salaire sous le minimum",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": ["python"],
+        "salaire_min": 40000,
+        "salaire_max": 50000
+      },
+      "offres": [
+        {
+          "id": "sous-le-minimum",
+          "competences_demandees": ["python"],
+          "salaire_min": 30000,
+          "salaire_max": 38000,
+          "date_creation": "2026-10-12T09:00:00Z"
+        },
+        {
+          "id": "inconnu",
+          "competences_demandees": ["python"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-11T09:00:00Z"
+        },
+        {
+          "id": "au-dessus",
+          "competences_demandees": ["python"],
+          "salaire_min": 60000,
+          "salaire_max": 70000,
+          "date_creation": "2026-10-10T09:00:00Z"
+        },
+        {
+          "id": "chevauche-le-minimum",
+          "competences_demandees": ["python"],
+          "salaire_min": 35000,
+          "salaire_max": 42000,
+          "date_creation": "2026-10-09T09:00:00Z"
+        },
+        {
+          "id": "dans-la-fourchette",
+          "competences_demandees": ["python"],
+          "salaire_min": 42000,
+          "salaire_max": 48000,
+          "date_creation": "2026-10-08T09:00:00Z"
+        }
+      ],
+      "ordre_attendu": ["au-dessus", "chevauche-le-minimum", "dans-la-fourchette", "inconnu", "sous-le-minimum"],
+      "raisons_attendues": {
+        "au-dessus": [
+          { "type": "competences", "declarees": 1, "demandees": 1 },
+          { "type": "salaire_dans_la_fourchette" }
+        ],
+        "chevauche-le-minimum": [
+          { "type": "competences", "declarees": 1, "demandees": 1 },
+          { "type": "salaire_dans_la_fourchette" }
+        ],
+        "dans-la-fourchette": [
+          { "type": "competences", "declarees": 1, "demandees": 1 },
+          { "type": "salaire_dans_la_fourchette" }
+        ],
+        "inconnu": [
+          { "type": "competences", "declarees": 1, "demandees": 1 },
+          { "type": "salaire_inconnu" }
+        ],
+        "sous-le-minimum": [
+          { "type": "competences", "declarees": 1, "demandees": 1 },
+          { "type": "salaire_sous_le_minimum" }
+        ]
+      }
+    },
+    {
+      "nom": "les compétences passent avant le salaire",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": ["python", "docker"],
+        "salaire_min": 40000,
+        "salaire_max": 50000
+      },
+      "offres": [
+        {
+          "id": "moins-de-competences-bien-payee",
+          "competences_demandees": ["python", "java", "spring"],
+          "salaire_min": 45000,
+          "salaire_max": 50000,
+          "date_creation": "2026-10-12T09:00:00Z"
+        },
+        {
+          "id": "toutes-les-competences-sous-le-minimum",
+          "competences_demandees": ["python", "docker"],
+          "salaire_min": 30000,
+          "salaire_max": 32000,
+          "date_creation": "2026-10-01T09:00:00Z"
+        }
+      ],
+      "ordre_attendu": ["toutes-les-competences-sous-le-minimum", "moins-de-competences-bien-payee"],
+      "raisons_attendues": {
+        "toutes-les-competences-sous-le-minimum": [
+          { "type": "competences", "declarees": 2, "demandees": 2 },
+          { "type": "salaire_sous_le_minimum" }
+        ],
+        "moins-de-competences-bien-payee": [
+          { "type": "competences", "declarees": 1, "demandees": 3 },
+          { "type": "salaire_dans_la_fourchette" }
+        ]
+      }
+    },
+    {
+      "nom": "sans fourchette de salaire, le salaire ne classe rien et ne se dit pas",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": ["python"],
+        "salaire_min": null,
+        "salaire_max": null
+      },
+      "offres": [
+        {
+          "id": "inconnu",
+          "competences_demandees": ["python"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z"
+        },
+        {
+          "id": "connu",
+          "competences_demandees": ["python"],
+          "salaire_min": 30000,
+          "salaire_max": 32000,
+          "date_creation": "2026-10-01T09:00:00Z"
+        }
+      ],
+      "ordre_attendu": ["inconnu", "connu"],
+      "raisons_attendues": {
+        "inconnu": [{ "type": "competences", "declarees": 1, "demandees": 1 }],
+        "connu": [{ "type": "competences", "declarees": 1, "demandees": 1 }]
+      }
+    },
+    {
+      "nom": "une fourchette au seul maximum : un salaire sous le maximum est dans la fourchette",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": [],
+        "salaire_min": null,
+        "salaire_max": 45000
+      },
+      "offres": [
+        {
+          "id": "un-seul-montant",
+          "competences_demandees": [],
+          "salaire_min": 38000,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z"
+        },
+        {
+          "id": "inconnu",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-11T09:00:00Z"
+        }
+      ],
+      "ordre_attendu": ["un-seul-montant", "inconnu"],
+      "raisons_attendues": {
+        "un-seul-montant": [
+          { "type": "competences", "declarees": 0, "demandees": 0 },
+          { "type": "salaire_dans_la_fourchette" }
+        ],
+        "inconnu": [
+          { "type": "competences", "declarees": 0, "demandees": 0 },
+          { "type": "salaire_inconnu" }
+        ]
+      }
+    },
+    {
+      "nom": "à mérite égal, la création la plus récente passe devant ; une offre de plus de 60 jours descend sans sortir",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": ["python"],
+        "salaire_min": null,
+        "salaire_max": null
+      },
+      "offres": [
+        {
+          "id": "soixante-jours-et-une-heure",
+          "competences_demandees": ["python"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-08-14T11:00:00Z"
+        },
+        {
+          "id": "soixante-jours-tout-juste",
+          "competences_demandees": ["python"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-08-14T12:00:00Z"
+        },
+        {
+          "id": "hier",
+          "competences_demandees": ["python"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z"
+        }
+      ],
+      "ordre_attendu": ["hier", "soixante-jours-tout-juste", "soixante-jours-et-une-heure"],
+      "raisons_attendues": {
+        "hier": [{ "type": "competences", "declarees": 1, "demandees": 1 }],
+        "soixante-jours-tout-juste": [{ "type": "competences", "declarees": 1, "demandees": 1 }],
+        "soixante-jours-et-une-heure": [{ "type": "competences", "declarees": 1, "demandees": 1 }]
+      }
+    },
+    {
+      "nom": "l'âge passe avant le salaire : une offre de 90 jours dans la fourchette passe derrière une offre de 10 jours au salaire inconnu",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": ["python"],
+        "salaire_min": 40000,
+        "salaire_max": 50000
+      },
+      "offres": [
+        {
+          "id": "quatre-vingt-dix-jours-dans-la-fourchette",
+          "competences_demandees": ["python"],
+          "salaire_min": 45000,
+          "salaire_max": 45000,
+          "date_creation": "2026-07-15T12:00:00Z"
+        },
+        {
+          "id": "dix-jours-salaire-inconnu",
+          "competences_demandees": ["python"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-03T12:00:00Z"
+        }
+      ],
+      "ordre_attendu": ["dix-jours-salaire-inconnu", "quatre-vingt-dix-jours-dans-la-fourchette"],
+      "raisons_attendues": {
+        "dix-jours-salaire-inconnu": [
+          { "type": "competences", "declarees": 1, "demandees": 1 },
+          { "type": "salaire_inconnu" }
+        ],
+        "quatre-vingt-dix-jours-dans-la-fourchette": [
+          { "type": "competences", "declarees": 1, "demandees": 1 },
+          { "type": "salaire_dans_la_fourchette" }
+        ]
+      }
+    },
+    {
+      "nom": "le lieu à vérifier et le peu de candidats se disent sans rien classer",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": ["python"],
+        "salaire_min": null,
+        "salaire_max": null
+      },
+      "offres": [
+        {
+          "id": "peu-de-candidats",
+          "competences_demandees": ["python"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-09-20T09:00:00Z",
+          "peu_de_candidats": true
+        },
+        {
+          "id": "lieu-a-verifier",
+          "competences_demandees": ["python"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-10T09:00:00Z",
+          "lieu_a_verifier": true
+        },
+        {
+          "id": "les-deux",
+          "competences_demandees": ["python"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-01T09:00:00Z",
+          "lieu_a_verifier": true,
+          "peu_de_candidats": true
+        }
+      ],
+      "ordre_attendu": ["lieu-a-verifier", "les-deux", "peu-de-candidats"],
+      "raisons_attendues": {
+        "lieu-a-verifier": [
+          { "type": "competences", "declarees": 1, "demandees": 1 },
+          { "type": "lieu_a_verifier" }
+        ],
+        "les-deux": [
+          { "type": "competences", "declarees": 1, "demandees": 1 },
+          { "type": "lieu_a_verifier" },
+          { "type": "peu_de_candidats" }
+        ],
+        "peu-de-candidats": [
+          { "type": "competences", "declarees": 1, "demandees": 1 },
+          { "type": "peu_de_candidats" }
+        ]
+      }
+    },
+    {
+      "nom": "une offre qui exige plus d'expérience que le candidat n'en déclare descend sans sortir ; autant d'années que le candidat reste accessible ; l'expérience exigée se dit, que l'offre descende ou non ; débutant accepté se dit",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": [],
+        "salaire_min": null,
+        "salaire_max": null,
+        "annees_d_experience": 2
+      },
+      "offres": [
+        {
+          "id": "trois-ans",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z",
+          "experience_exigee_mois": 36
+        },
+        {
+          "id": "deux-ans",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-01T09:00:00Z",
+          "experience_exigee_mois": 24
+        },
+        {
+          "id": "debutant",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-05T09:00:00Z",
+          "debutant_accepte": true
+        },
+        {
+          "id": "sans-exigence",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-03T09:00:00Z"
+        }
+      ],
+      "ordre_attendu": ["debutant", "sans-exigence", "deux-ans", "trois-ans"],
+      "raisons_attendues": {
+        "debutant": [
+          { "type": "competences", "declarees": 0, "demandees": 0 },
+          { "type": "debutant_accepte" }
+        ],
+        "sans-exigence": [{ "type": "competences", "declarees": 0, "demandees": 0 }],
+        "deux-ans": [
+          { "type": "competences", "declarees": 0, "demandees": 0 },
+          { "type": "experience_demandee", "mois": 24 }
+        ],
+        "trois-ans": [
+          { "type": "competences", "declarees": 0, "demandees": 0 },
+          { "type": "experience_demandee", "mois": 36 }
+        ]
+      }
+    },
+    {
+      "nom": "un candidat qui déclare zéro an : six mois exigés suffisent à faire descendre l'offre",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": [],
+        "salaire_min": null,
+        "salaire_max": null,
+        "annees_d_experience": 0
+      },
+      "offres": [
+        {
+          "id": "six-mois",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z",
+          "experience_exigee_mois": 6
+        },
+        {
+          "id": "sans-exigence",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-01T09:00:00Z"
+        }
+      ],
+      "ordre_attendu": ["sans-exigence", "six-mois"],
+      "raisons_attendues": {
+        "sans-exigence": [{ "type": "competences", "declarees": 0, "demandees": 0 }],
+        "six-mois": [
+          { "type": "competences", "declarees": 0, "demandees": 0 },
+          { "type": "experience_demandee", "mois": 6 }
+        ]
+      }
+    },
+    {
+      "nom": "les compétences passent avant l'expérience",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": ["python"],
+        "salaire_min": null,
+        "salaire_max": null,
+        "annees_d_experience": 1
+      },
+      "offres": [
+        {
+          "id": "aucune-competence-accessible",
+          "competences_demandees": ["java"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z"
+        },
+        {
+          "id": "toutes-trop-exigeante",
+          "competences_demandees": ["python"],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-01T09:00:00Z",
+          "experience_exigee_mois": 36
+        }
+      ],
+      "ordre_attendu": ["toutes-trop-exigeante", "aucune-competence-accessible"],
+      "raisons_attendues": {
+        "toutes-trop-exigeante": [
+          { "type": "competences", "declarees": 1, "demandees": 1 },
+          { "type": "experience_demandee", "mois": 36 }
+        ],
+        "aucune-competence-accessible": [
+          { "type": "competences", "declarees": 0, "demandees": 1 }
+        ]
+      }
+    },
+    {
+      "nom": "l'expérience passe avant l'âge et le salaire : une offre accessible de 90 jours sous le minimum passe devant une offre de 5 jours dans la fourchette qui exige 5 ans",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": ["python"],
+        "salaire_min": 40000,
+        "salaire_max": 50000,
+        "annees_d_experience": 1
+      },
+      "offres": [
+        {
+          "id": "cinq-jours-cinq-ans",
+          "competences_demandees": ["python"],
+          "salaire_min": 45000,
+          "salaire_max": 45000,
+          "date_creation": "2026-10-08T12:00:00Z",
+          "experience_exigee_mois": 60
+        },
+        {
+          "id": "quatre-vingt-dix-jours-accessible",
+          "competences_demandees": ["python"],
+          "salaire_min": 30000,
+          "salaire_max": 30000,
+          "date_creation": "2026-07-15T12:00:00Z"
+        }
+      ],
+      "ordre_attendu": ["quatre-vingt-dix-jours-accessible", "cinq-jours-cinq-ans"],
+      "raisons_attendues": {
+        "quatre-vingt-dix-jours-accessible": [
+          { "type": "competences", "declarees": 1, "demandees": 1 },
+          { "type": "salaire_sous_le_minimum" }
+        ],
+        "cinq-jours-cinq-ans": [
+          { "type": "competences", "declarees": 1, "demandees": 1 },
+          { "type": "experience_demandee", "mois": 60 },
+          { "type": "salaire_dans_la_fourchette" }
+        ]
+      }
+    },
+    {
+      "nom": "sans années d'expérience dans le profil, l'expérience exigée ne classe rien mais se dit ; débutant accepté se dit",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": [],
+        "salaire_min": null,
+        "salaire_max": null
+      },
+      "offres": [
+        {
+          "id": "debutant",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-01T09:00:00Z",
+          "debutant_accepte": true
+        },
+        {
+          "id": "cinq-ans",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z",
+          "experience_exigee_mois": 60
+        }
+      ],
+      "ordre_attendu": ["cinq-ans", "debutant"],
+      "raisons_attendues": {
+        "cinq-ans": [
+          { "type": "competences", "declarees": 0, "demandees": 0 },
+          { "type": "experience_demandee", "mois": 60 }
+        ],
+        "debutant": [
+          { "type": "competences", "declarees": 0, "demandees": 0 },
+          { "type": "debutant_accepte" }
+        ]
+      }
+    },
+    {
+      "nom": "un permis exigé que le candidat n'a pas fait descendre l'offre, qui le nomme ; souhaité, ou exigé et détenu, il ne change rien",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": [],
+        "salaire_min": null,
+        "salaire_max": null,
+        "permis": ["A"]
+      },
+      "offres": [
+        {
+          "id": "exige-b",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z",
+          "exigences": [
+            {
+              "nature": "permis",
+              "code": "B",
+              "libelle": "B - Véhicule léger",
+              "exigee": true
+            }
+          ]
+        },
+        {
+          "id": "souhaite-b",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-05T09:00:00Z",
+          "exigences": [
+            {
+              "nature": "permis",
+              "code": "B",
+              "libelle": "B - Véhicule léger",
+              "exigee": false
+            }
+          ]
+        },
+        {
+          "id": "exige-a",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-01T09:00:00Z",
+          "exigences": [
+            {
+              "nature": "permis",
+              "code": "A",
+              "libelle": "A - Moto",
+              "exigee": true
+            }
+          ]
+        }
+      ],
+      "ordre_attendu": ["souhaite-b", "exige-a", "exige-b"],
+      "raisons_attendues": {
+        "souhaite-b": [
+          { "type": "competences", "declarees": 0, "demandees": 0 }
+        ],
+        "exige-a": [{ "type": "competences", "declarees": 0, "demandees": 0 }],
+        "exige-b": [
+          { "type": "competences", "declarees": 0, "demandees": 0 },
+          {
+            "type": "exigence_non_remplie",
+            "nature": "permis",
+            "code": "B",
+            "libelle": "B - Véhicule léger"
+          }
+        ]
+      }
+    },
+    {
+      "nom": "des permis non renseignés ne pénalisent aucune offre",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": [],
+        "salaire_min": null,
+        "salaire_max": null
+      },
+      "offres": [
+        {
+          "id": "sans-exigence",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-05T09:00:00Z"
+        },
+        {
+          "id": "exige-b",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z",
+          "exigences": [
+            {
+              "nature": "permis",
+              "code": "B",
+              "libelle": "B - Véhicule léger",
+              "exigee": true
+            }
+          ]
+        }
+      ],
+      "ordre_attendu": ["exige-b", "sans-exigence"],
+      "raisons_attendues": {
+        "exige-b": [{ "type": "competences", "declarees": 0, "demandees": 0 }],
+        "sans-exigence": [
+          { "type": "competences", "declarees": 0, "demandees": 0 }
+        ]
+      }
+    },
+    {
+      "nom": "aucun permis : une offre qui en exige un descend, une qui le souhaite non",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": [],
+        "salaire_min": null,
+        "salaire_max": null,
+        "permis": []
+      },
+      "offres": [
+        {
+          "id": "exige-b",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z",
+          "exigences": [
+            {
+              "nature": "permis",
+              "code": "B",
+              "libelle": "B - Véhicule léger",
+              "exigee": true
+            }
+          ]
+        },
+        {
+          "id": "souhaite-b",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-05T09:00:00Z",
+          "exigences": [
+            {
+              "nature": "permis",
+              "code": "B",
+              "libelle": "B - Véhicule léger",
+              "exigee": false
+            }
+          ]
+        },
+        {
+          "id": "sans-exigence",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-01T09:00:00Z"
+        }
+      ],
+      "ordre_attendu": ["souhaite-b", "sans-exigence", "exige-b"],
+      "raisons_attendues": {
+        "souhaite-b": [
+          { "type": "competences", "declarees": 0, "demandees": 0 }
+        ],
+        "sans-exigence": [
+          { "type": "competences", "declarees": 0, "demandees": 0 }
+        ],
+        "exige-b": [
+          { "type": "competences", "declarees": 0, "demandees": 0 },
+          {
+            "type": "exigence_non_remplie",
+            "nature": "permis",
+            "code": "B",
+            "libelle": "B - Véhicule léger"
+          }
+        ]
+      }
+    },
+    {
+      "nom": "une langue exigée que le candidat ne parle pas fait descendre l'offre, qui la nomme ; le français exigé ne pénalise jamais, même absent du profil : toutes les offres sont en France",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": [],
+        "salaire_min": null,
+        "salaire_max": null,
+        "langues": ["AL"]
+      },
+      "offres": [
+        {
+          "id": "exige-anglais",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z",
+          "exigences": [
+            {
+              "nature": "langue",
+              "code": "AN",
+              "libelle": "Anglais",
+              "exigee": true
+            }
+          ]
+        },
+        {
+          "id": "exige-francais",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-05T09:00:00Z",
+          "exigences": [
+            {
+              "nature": "langue",
+              "code": "FR",
+              "libelle": "Français",
+              "exigee": true
+            }
+          ]
+        },
+        {
+          "id": "exige-allemand",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-03T09:00:00Z",
+          "exigences": [
+            {
+              "nature": "langue",
+              "code": "AL",
+              "libelle": "Allemand",
+              "exigee": true
+            }
+          ]
+        },
+        {
+          "id": "souhaite-anglais",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-01T09:00:00Z",
+          "exigences": [
+            {
+              "nature": "langue",
+              "code": "AN",
+              "libelle": "Anglais",
+              "exigee": false
+            }
+          ]
+        }
+      ],
+      "ordre_attendu": [
+        "exige-francais",
+        "exige-allemand",
+        "souhaite-anglais",
+        "exige-anglais"
+      ],
+      "raisons_attendues": {
+        "exige-francais": [
+          { "type": "competences", "declarees": 0, "demandees": 0 }
+        ],
+        "exige-allemand": [
+          { "type": "competences", "declarees": 0, "demandees": 0 }
+        ],
+        "souhaite-anglais": [
+          { "type": "competences", "declarees": 0, "demandees": 0 }
+        ],
+        "exige-anglais": [
+          { "type": "competences", "declarees": 0, "demandees": 0 },
+          {
+            "type": "exigence_non_remplie",
+            "nature": "langue",
+            "code": "AN",
+            "libelle": "Anglais"
+          }
+        ]
+      }
+    },
+    {
+      "nom": "sans langue renseignée, une langue exigée ne pénalise rien",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": [],
+        "salaire_min": null,
+        "salaire_max": null
+      },
+      "offres": [
+        {
+          "id": "sans-exigence",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-05T09:00:00Z"
+        },
+        {
+          "id": "exige-anglais",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z",
+          "exigences": [
+            {
+              "nature": "langue",
+              "code": "AN",
+              "libelle": "Anglais",
+              "exigee": true
+            }
+          ]
+        }
+      ],
+      "ordre_attendu": ["exige-anglais", "sans-exigence"],
+      "raisons_attendues": {
+        "exige-anglais": [
+          { "type": "competences", "declarees": 0, "demandees": 0 }
+        ],
+        "sans-exigence": [
+          { "type": "competences", "declarees": 0, "demandees": 0 }
+        ]
+      }
+    },
+    {
+      "nom": "un permis et une langue exigés et absents : l'offre descend d'un seul palier et les nomme tous deux, le permis d'abord",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": [],
+        "salaire_min": null,
+        "salaire_max": null,
+        "permis": [],
+        "langues": ["AL"]
+      },
+      "offres": [
+        {
+          "id": "deux-exigences",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z",
+          "exigences": [
+            {
+              "nature": "langue",
+              "code": "AN",
+              "libelle": "Anglais",
+              "exigee": true
+            },
+            {
+              "nature": "permis",
+              "code": "B",
+              "libelle": "B - Véhicule léger",
+              "exigee": true
+            }
+          ]
+        },
+        {
+          "id": "une-exigence",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-05T09:00:00Z",
+          "exigences": [
+            {
+              "nature": "permis",
+              "code": "B",
+              "libelle": "B - Véhicule léger",
+              "exigee": true
+            }
+          ]
+        },
+        {
+          "id": "ancienne",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-07-01T09:00:00Z"
+        }
+      ],
+      "ordre_attendu": ["ancienne", "deux-exigences", "une-exigence"],
+      "raisons_attendues": {
+        "ancienne": [{ "type": "competences", "declarees": 0, "demandees": 0 }],
+        "deux-exigences": [
+          { "type": "competences", "declarees": 0, "demandees": 0 },
+          {
+            "type": "exigence_non_remplie",
+            "nature": "permis",
+            "code": "B",
+            "libelle": "B - Véhicule léger"
+          },
+          {
+            "type": "exigence_non_remplie",
+            "nature": "langue",
+            "code": "AN",
+            "libelle": "Anglais"
+          }
+        ],
+        "une-exigence": [
+          { "type": "competences", "declarees": 0, "demandees": 0 },
+          {
+            "type": "exigence_non_remplie",
+            "nature": "permis",
+            "code": "B",
+            "libelle": "B - Véhicule léger"
+          }
+        ]
+      }
+    },
+    {
+      "nom": "l'exigence non remplie passe après l'expérience et avant l'âge",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": [],
+        "salaire_min": null,
+        "salaire_max": null,
+        "annees_d_experience": 2,
+        "permis": []
+      },
+      "offres": [
+        {
+          "id": "trop-exigeante",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-12T09:00:00Z",
+          "experience_exigee_mois": 60
+        },
+        {
+          "id": "exige-b",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-10-08T09:00:00Z",
+          "exigences": [
+            {
+              "nature": "permis",
+              "code": "B",
+              "libelle": "B - Véhicule léger",
+              "exigee": true
+            }
+          ]
+        },
+        {
+          "id": "ancienne",
+          "competences_demandees": [],
+          "salaire_min": null,
+          "salaire_max": null,
+          "date_creation": "2026-07-10T09:00:00Z"
+        }
+      ],
+      "ordre_attendu": ["ancienne", "exige-b", "trop-exigeante"],
+      "raisons_attendues": {
+        "ancienne": [{ "type": "competences", "declarees": 0, "demandees": 0 }],
+        "exige-b": [
+          { "type": "competences", "declarees": 0, "demandees": 0 },
+          {
+            "type": "exigence_non_remplie",
+            "nature": "permis",
+            "code": "B",
+            "libelle": "B - Véhicule léger"
+          }
+        ],
+        "trop-exigeante": [
+          { "type": "competences", "declarees": 0, "demandees": 0 },
+          { "type": "experience_demandee", "mois": 60 }
+        ]
+      }
+    },
+    {
+      "nom": "une offre sans appellation passe après toute offre d'un poste visé, même ancienne, sans compétence déclarée et sous le minimum",
+      "reference": "2026-10-13T12:00:00Z",
+      "profil": {
+        "competences": ["python"],
+        "salaire_min": 40000,
+        "salaire_max": null
+      },
+      "offres": [
+        {
+          "id": "sans-appellation",
+          "sans_appellation": true,
+          "competences_demandees": ["python"],
+          "salaire_min": 50000,
+          "salaire_max": 60000,
+          "date_creation": "2026-10-12T09:00:00Z"
+        },
+        {
+          "id": "poste-vise",
+          "competences_demandees": ["java"],
+          "salaire_min": 30000,
+          "salaire_max": 35000,
+          "date_creation": "2026-07-01T09:00:00Z"
+        }
+      ],
+      "ordre_attendu": ["poste-vise", "sans-appellation"],
+      "raisons_attendues": {
+        "poste-vise": [
+          { "type": "competences", "declarees": 0, "demandees": 1 },
+          { "type": "salaire_sous_le_minimum" }
+        ],
+        "sans-appellation": [
+          { "type": "competences", "declarees": 1, "demandees": 1 },
+          { "type": "salaire_dans_la_fourchette" }
+        ]
+      }
+    }
+  ]
+}

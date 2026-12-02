@@ -26,3 +26,9 @@ SPDX-License-Identifier = "OFL-1.1"
 path = "static/licences/three-MIT.txt"
 SPDX-FileCopyrightText = "2010-2026 three.js authors"
 SPDX-License-Identifier = "MIT"
+
+# Le jeu de cas du classement, recopié du produit sans en-tête (JSON).
+[[annotations]]
+path = "tests/classement/cas.json"
+SPDX-FileCopyrightText = "2026 Mateo NICOUD"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
