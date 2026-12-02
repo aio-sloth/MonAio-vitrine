@@ -396,10 +396,3 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     (<a href="{resolve('/mentions-legales')}/" class={lien}>voir les licences</a>).
   </p>
 </Section>
-
-<Section id="contact" titre="Contact">
-  <p class="text-surface">
-    Écrivez pour parler des besoins de votre structure, d’une source ou du projet.
-  </p>
-  <Contacter />
-</Section>

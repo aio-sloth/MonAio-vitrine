@@ -12,7 +12,14 @@ const TITRE =
   "Offres, candidatures, CV, entreprises : toute votre recherche d’emploi au même endroit.";
 const PAGES = [
   { chemin: "/", titre: TITRE },
+  { chemin: "/decouvrir/", titre: "Découvrir l’outil" },
+  { chemin: "/demo/", titre: "Démo" },
   { chemin: "/mentions-legales/", titre: "Mentions légales" },
+];
+const ONGLETS = [
+  { nom: "Accueil", chemin: "/", titre: TITRE },
+  { nom: "Découvrir l’outil", chemin: "/decouvrir/", titre: "Découvrir l’outil" },
+  { nom: "Démo", chemin: "/demo/", titre: "Démo" },
 ];
 // 150 Ko transférés par page, police comprise.
 const BUDGET_PAGE = 150_000;
@@ -68,6 +75,80 @@ test("« Parler de vos besoins » prépare un message vers l’adresse affichée
   expect(adresse.search).not.toContain("+");
 });
 
+test.describe("les trois onglets", () => {
+  for (const courant of ONGLETS) {
+    test(`marquent « ${courant.nom} » comme onglet courant`, async ({ page }) => {
+      await page.goto(courant.chemin);
+      const navigation = page.getByRole("navigation", { name: "Principale" });
+      for (const onglet of ONGLETS) {
+        const lien = navigation.getByRole("link", { name: onglet.nom, exact: true });
+        if (onglet === courant) await expect(lien).toHaveAttribute("aria-current", "page");
+        else await expect(lien).not.toHaveAttribute("aria-current", "page");
+      }
+    });
+  }
+
+  test("mènent chacun à leur page, sans JavaScript", async ({ browser, baseURL }) => {
+    const contexte = await browser.newContext({ javaScriptEnabled: false, baseURL });
+    const page = await contexte.newPage();
+    await page.goto("/");
+    for (const onglet of ONGLETS.slice(1).concat(ONGLETS[0]!)) {
+      await page
+        .getByRole("navigation", { name: "Principale" })
+        .getByRole("link", { name: onglet.nom, exact: true })
+        .click();
+      await expect(page.getByRole("heading", { level: 1, name: onglet.titre })).toBeVisible();
+    }
+    await contexte.close();
+  });
+
+  test("s’atteignent au clavier, le focus se voit", async ({ page }) => {
+    await page.goto("/demo/");
+    const navigation = page.getByRole("navigation", { name: "Principale" });
+    for (const onglet of ONGLETS) {
+      const lien = navigation.getByRole("link", { name: onglet.nom, exact: true });
+      await lien.focus();
+      await expect(lien).toBeFocused();
+      const contour = await lien.evaluate((el) => getComputedStyle(el).outlineStyle);
+      expect(contour).not.toBe("none");
+    }
+  });
+
+  test("tiennent sur une ligne à 360 px", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto("/decouvrir/");
+    await policeChargee(page);
+    const liens = await page.getByRole("navigation", { name: "Principale" }).getByRole("link").all();
+    const boites = await Promise.all(liens.map((l) => l.boundingBox()));
+    for (const b of boites) {
+      expect(b!.x).toBeGreaterThanOrEqual(0);
+      expect(b!.x + b!.width).toBeLessThanOrEqual(360);
+    }
+  });
+
+  test("« Découvrir l’outil » et « Démo » disent leur état", async ({ page }) => {
+    for (const chemin of ["/decouvrir/", "/demo/"]) {
+      await page.goto(chemin);
+      await expect(page.getByRole("main")).toContainText("Prévue.");
+    }
+  });
+
+  test("ne proposent plus « Nous écrire » en haut", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("banner").getByText("Nous écrire")).toHaveCount(0);
+  });
+});
+
+for (const { chemin } of PAGES) {
+  test(`${chemin} se termine par le contact, adresse affichée à côté`, async ({ page }) => {
+    await page.goto(chemin);
+    const contact = page.getByRole("region", { name: "Contact", exact: true });
+    const lien = contact.getByRole("link", { name: "Parler de vos besoins" });
+    expect(await lien.getAttribute("href")).toMatch(/^mailto:contact@monaio\.fr\?/);
+    await expect(contact.getByText("contact@monaio.fr", { exact: true })).toBeVisible();
+  });
+}
+
 test("les mentions légales disent qui édite et qui héberge", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Mentions légales" }).click();
@@ -86,11 +167,7 @@ for (const { chemin, titre } of PAGES) {
       await page.goto(chemin);
       await expect(page.getByRole("heading", { level: 1, name: titre })).toBeVisible();
       const navigation = page.getByRole("navigation", { name: "Principale" });
-      await expect(navigation.getByRole("link", { name: "Accueil" })).toBeVisible();
-      await expect(navigation.getByRole("link", { name: "GitHub" })).toHaveAttribute(
-        "href",
-        "https://github.com/aio-sloth",
-      );
+      await expect(navigation.getByRole("link")).toHaveText(ONGLETS.map((o) => o.nom));
       await expect(page.getByRole("link", { name: "Mentions légales" })).toBeVisible();
       await expect(page.getByRole("contentinfo")).toContainText("Publié par Matéo Nicoud");
     });
