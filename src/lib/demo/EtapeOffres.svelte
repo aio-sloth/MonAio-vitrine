@@ -25,7 +25,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
   let competences = $state([...PROFIL.competences]);
   let salaire = $state(PROFIL.salaire_min ?? SALAIRE_AUCUN);
-  let annees = $state(PROFIL.annees_d_experience ?? 0);
+  // Fixe : le tri du produit ne descend que les offres qui demandent plus
+  // d'expérience, un curseur proposerait une alternance à huit ans.
+  const annees = PROFIL.annees_d_experience ?? 0;
   let reunies = $state(true);
   let annonce = $state("");
 
@@ -39,7 +41,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   const enTete = $derived(`En tête : ${cartes[0]!.titre}, ${cartes[0]!.qui.split(" · ")[1]}.`);
   const duree = $derived(calme ? 0 : 450);
   const texteSalaire = $derived(salaire === SALAIRE_AUCUN ? "aucun" : `${euros(salaire)} par an`);
-  const texteAnnees = $derived(`${annees} an${annees > 1 ? "s" : ""}`);
 
   let attente: ReturnType<typeof setTimeout> | undefined;
   let guet: IntersectionObserver | undefined;
@@ -104,18 +105,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           class="block h-11 w-full scroll-mb-24 accent-ink"
         />
       </label>
-      <label class="mt-2 block">
-        <span>Votre expérience&nbsp;: <b>{texteAnnees}</b></span>
-        <input
-          type="range"
-          min="0"
-          max="8"
-          bind:value={annees}
-          oninput={regler}
-          aria-valuetext={texteAnnees}
-          class="block h-11 w-full scroll-mb-24 accent-ink"
-        />
-      </label>
+      <p class="mt-2">Expérience du profil&nbsp;: {annees}&nbsp;ans.</p>
       <p
         aria-hidden="true"
         class="sticky bottom-2 z-10 mt-3 rounded-control bg-ink px-4 py-3 text-sm font-semibold text-surface shadow-lg lg:hidden"

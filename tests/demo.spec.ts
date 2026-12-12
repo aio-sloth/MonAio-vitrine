@@ -27,7 +27,6 @@ const offres = (page: Page) =>
     has: page.getByRole("heading", { level: 3 }),
   });
 const salaire = (page: Page) => page.getByRole("slider", { name: /Salaire minimum/ });
-const experience = (page: Page) => page.getByRole("slider", { name: /Votre expérience/ });
 const competence = (page: Page, nom: string) => page.getByRole("checkbox", { name: nom, exact: true });
 
 async function auClavier(page: Page) {
@@ -49,9 +48,6 @@ async function auClavier(page: Page) {
   );
   for (let i = 0; i < 3; i++) await salaire(page).press("ArrowLeft");
 
-  // L'expérience : à un an, les offres qui en demandent deux descendent.
-  await experience(page).press("ArrowLeft");
-  await expect(titres(page).first()).toHaveText("Développeur Python junior");
 }
 
 for (const mouvement of ["no-preference", "reduce"] as const) {
@@ -61,7 +57,9 @@ for (const mouvement of ["no-preference", "reduce"] as const) {
     await page.emulateMedia({ reducedMotion: mouvement });
     await page.goto("/demo/");
     await auClavier(page);
-    await expect(page.getByRole("status")).toHaveText("En tête : Développeur Python junior, Angers.");
+    await expect(page.getByRole("status")).toHaveText("En tête : Développeur back-end Python, Rennes.");
+    // L’expérience ne se règle pas : le tri ne sait pas écarter une offre trop junior.
+    await expect(page.getByRole("slider", { name: /expérience/ })).toHaveCount(0);
   });
 }
 
@@ -114,15 +112,15 @@ test("sur téléphone, l’offre en tête reste visible pendant les réglages sa
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("/demo/");
   const bandeau = page.getByText(/^En tête\s*:/).first();
-  for (const reglage of [competence(page, "Python"), salaire(page), experience(page)]) {
+  for (const reglage of [competence(page, "Python"), salaire(page)]) {
     await reglage.focus();
     await expect(reglage).toBeInViewport({ ratio: 1 });
     await expect(bandeau).toBeInViewport({ ratio: 1 });
     const [r, b] = await Promise.all([reglage.boundingBox(), bandeau.boundingBox()]);
     expect(r!.y + r!.height, "le bandeau ne recouvre pas le réglage").toBeLessThanOrEqual(b!.y);
   }
-  await experience(page).press("ArrowLeft");
-  await expect(bandeau).toHaveText("En tête : Développeur Python junior, Angers.");
+  for (let i = 0; i < 3; i++) await salaire(page).press("ArrowRight");
+  await expect(bandeau).toHaveText("En tête : Développeur back-end Python, Nantes.");
 });
 
 test("sur ordinateur, pas de bandeau", async ({ page }) => {
