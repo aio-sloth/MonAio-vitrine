@@ -2,10 +2,21 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Les réglages de la Démo, les offres semblables et l'offre en tête sur
-// téléphone, tels que le visiteur les reçoit.
+// Le parcours de la Démo, tel que le visiteur le reçoit : les cinq gestes,
+// le tri et ses offres semblables, l'offre en tête sur téléphone.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+
+const ETAPES = [
+  "Trier les offres et voir pourquoi",
+  "Ajouter une offre vue ailleurs",
+  "Repérer les entreprises où candidater",
+  "Adapter son CV et garder la version envoyée",
+  "Suivre ses candidatures au même endroit",
+];
+const etape = (page: Page, nom: string) =>
+  page.getByRole("navigation", { name: "Étapes de la démo" }).getByRole("button", { name: new RegExp(`${nom}$`) });
+const candidatures = (page: Page) => page.getByRole("list", { name: "Mes candidatures" });
 
 const SEMBLABLES = "2 offres semblables sur cette carte";
 
@@ -93,6 +104,7 @@ test.describe("sans JavaScript", () => {
     await expect(titres(page)).toHaveCount(7);
     await expect(offres(page).first()).toContainText(SEMBLABLES);
     await expect(page.getByRole("button", { name: "Revoir le regroupement" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 2 })).toContainText(ETAPES);
   });
 });
 
@@ -129,14 +141,93 @@ test("le bloc « prévue » renvoie au contact, sans date ni essai disponible", 
   await expect(bloc).not.toContainText(/bientôt|disponible|\b20\d\d\b/i);
 });
 
-test("réglages affichés, à 360 px : ni débordement ni violation axe", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/demo/");
-  await competence(page, "Docker").press("Space");
-  const depassement = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(depassement).toBeLessThanOrEqual(0);
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+test.describe("le parcours guidé", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/demo/");
+  });
+
+  test("ce qu’on fait à chaque étape se retrouve dans le suivi", async ({ page }) => {
+    // Une étape à la fois.
+    await expect(page.getByRole("heading", { level: 2, name: ETAPES[0] })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: ETAPES[1] })).toBeHidden();
+
+    await page.getByRole("button", { name: "Étape suivante : Offre vue ailleurs" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: ETAPES[1] })).toBeFocused();
+    await page.getByLabel("Titre de l’offre").fill("Intégratrice web junior");
+    await page.getByRole("button", { name: "Repérer cette offre" }).click();
+    await page.getByRole("button", { name: "J’ai candidaté : Intégratrice web junior" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "dans le suivi" })).toBeVisible();
+
+    await etape(page, "Entreprises").click();
+    await page.getByRole("button", { name: "Préparer une candidature chez Studio Marmotte" }).click();
+    await expect(page.getByLabel("Objet")).toHaveValue(/Candidature spontanée/);
+    await page.getByRole("button", { name: "Adapter mon CV pour elle" }).click();
+
+    await page.getByLabel("Titre affiché sous votre nom").fill("Développeuse front-end");
+    await page.getByRole("checkbox", { name: "Vente en boulangerie" }).press("Space");
+    const apercu = page.getByRole("group", { name: "Aperçu du CV adapté" });
+    await expect(apercu).not.toContainText("boulangerie");
+    await page.getByRole("button", { name: "J’ai candidaté", exact: true }).click();
+    // La version envoyée est gardée, le CV de départ n'a pas bougé.
+    await expect(page.getByRole("group", { name: "Version envoyée" })).toContainText("Développeuse front-end");
+    await expect(page.getByRole("group", { name: "Mon CV", exact: true })).toContainText("boulangerie");
+
+    await etape(page, "Suivi").click();
+    const liste = candidatures(page);
+    for (const nom of ["Studio Aubépine", "Studio Marmotte", "Fonderie des Alizés"]) {
+      await expect(liste.getByRole("heading", { level: 3, name: nom })).toBeVisible();
+    }
+    await expect(liste).toContainText("À relancer");
+  });
+
+  test("dans le suivi : un état, une note et un entretien", async ({ page }) => {
+    await etape(page, "Suivi").click();
+    const liste = candidatures(page);
+    await liste.getByLabel("État de la candidature chez Fonderie des Alizés").selectOption("En entretien");
+    await expect(liste).not.toContainText("À relancer");
+    await liste.getByText("Notes, entretien, historique").click();
+    await liste.getByLabel("Ajouter une note").fill("Préparer deux exemples.");
+    await liste.getByRole("button", { name: "Ajouter la note" }).click();
+    await liste.getByLabel("Entretien le").fill("2026-12-07");
+    await liste.getByLabel("À", { exact: true }).fill("14:00");
+    await liste.getByRole("button", { name: "Enregistrer l’entretien" }).click();
+    await expect(liste).toContainText("Préparer deux exemples.");
+    await expect(liste).toContainText("Entretien le 7 décembre à 14 h 00");
+  });
+
+  test("on peut sauter à une étape : le CV propose de préparer la candidature", async ({ page }) => {
+    await etape(page, "CV").click();
+    await page.getByRole("button", { name: "Préparer une candidature chez Atelier Girouette" }).click();
+    await expect(page.getByLabel("Titre affiché sous votre nom")).toBeVisible();
+  });
+
+  for (const largeur of [1366, 360]) {
+    test(`chaque étape, à ${largeur} px : ni débordement ni violation axe`, async ({ page }) => {
+      await page.setViewportSize({ width: largeur, height: 740 });
+      for (const nom of ["Offres", "Offre vue ailleurs", "Entreprises", "CV", "Suivi"]) {
+        await etape(page, nom).click();
+        if (nom === "Entreprises") {
+          await page.getByRole("button", { name: /chez Studio Marmotte/ }).click();
+        }
+        if (nom === "Suivi") await page.getByText("Notes, entretien, historique").first().click();
+        const depassement = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(depassement, nom).toBeLessThanOrEqual(0);
+        expect((await new AxeBuilder({ page }).analyze()).violations, nom).toEqual([]);
+      }
+    });
+  }
+
+  test("rien n’est envoyé pendant le parcours", async ({ page, context, baseURL }) => {
+    await page.waitForLoadState("networkidle");
+    const requetes: string[] = [];
+    context.on("request", (r) => requetes.push(r.url()));
+    await etape(page, "Offre vue ailleurs").click();
+    await page.getByRole("button", { name: "Repérer cette offre" }).click();
+    expect(requetes).toEqual([]);
+    expect(await context.cookies()).toEqual([]);
+    expect(page.url()).toBe(`${baseURL}/demo/`);
+  });
 });

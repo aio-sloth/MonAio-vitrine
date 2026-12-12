@@ -4,8 +4,14 @@
 
 // Les offres et le profil de la page Démo : tout est inventé, y compris
 // les entreprises et les salaires. Aucune source n'y est nommée.
-import type { Classement, OffreAClasser, ProfilAClasser, Raison } from "./classement.ts";
-import { regrouper } from "./empreinte.ts";
+import {
+  ordonner,
+  type Classement,
+  type OffreAClasser,
+  type ProfilAClasser,
+  type Raison,
+} from "./classement.ts";
+import { cleDeGroupe, regrouper } from "./empreinte.ts";
 
 // La date de référence est fixe : la page construite ne dépend pas du
 // jour de sa construction.
@@ -244,3 +250,15 @@ export const cartesReunies = (profil: ProfilAClasser) =>
     cle: g.cle,
     ...carte(g.offre, g.classement, g.semblables),
   }));
+
+/** Les mêmes avant regroupement : la mieux classée d'un groupe garde la
+ * carte du groupe, les autres ont la leur. */
+export function cartesSeparees(profil: ProfilAClasser) {
+  const vus = new Set<string>();
+  return ordonner(OFFRES, profil, REFERENCE).map(({ offre, classement }) => {
+    const commun = cleDeGroupe(offre);
+    const cle = vus.has(commun) ? offre.id : commun;
+    vus.add(commun);
+    return { cle, ...carte(offre, classement, [offre]) };
+  });
+}

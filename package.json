@@ -13,7 +13,7 @@
     "build": "npm run scene && vite build",
     "servir": "node tests/servir.js",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "test:unitaire": "node --test \"tests/classement/*.test.ts\"",
+    "test:unitaire": "node --test \"tests/classement/*.test.ts\" \"tests/parcours/*.test.ts\"",
     "test": "npm run test:unitaire && npm run build && playwright test"
   },
   "devDependencies": {
