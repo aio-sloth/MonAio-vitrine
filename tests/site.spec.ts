@@ -546,8 +546,7 @@ test("aucun lien interne ni fichier n’est cassé", async ({ page, baseURL }) =
 
 test.describe("la page Démo", () => {
   // Sans JavaScript : la liste triée est dans le HTML reçu.
-  const liste = (page: Page) =>
-    page.getByRole("list").filter({ has: page.getByRole("heading", { level: 3 }) });
+  const liste = (page: Page) => page.getByRole("list", { name: "Offres triées" });
 
   test("trie les offres fictives et dit pourquoi, même sans JavaScript", async ({
     browser,
@@ -556,13 +555,14 @@ test.describe("la page Démo", () => {
     const contexte = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const page = await contexte.newPage();
     await page.goto("/demo/");
-    const offres = liste(page).first().getByRole("listitem").filter({
+    const offres = liste(page).getByRole("listitem").filter({
       has: page.getByRole("heading", { level: 3 }),
     });
     // Les compétences pèsent le plus, puis l'expérience, l'âge et le salaire.
     await expect(offres.getByRole("heading", { level: 3 })).toHaveText([
       "Développeur back-end Python",
       "Développeur back-end Python",
+      "Développeur Python junior",
       "Administrateur systèmes Linux",
       "Développeur full stack",
       "Alternance développeur web",
@@ -573,9 +573,9 @@ test.describe("la page Démo", () => {
     await expect(offres.first()).toContainText("2 compétences de votre profil sur 3 demandées");
     await expect(offres.first()).toContainText("Salaire dans votre fourchette");
     await expect(offres.nth(1)).toContainText("Lieu à vérifier");
-    await expect(offres.nth(2)).toContainText("Demande 36 mois d’expérience");
-    await expect(offres.nth(4)).toContainText("Peu de candidats");
-    await expect(offres.nth(4)).toContainText("Débutant accepté");
+    await expect(offres.nth(3)).toContainText("Demande 36 mois d’expérience");
+    await expect(offres.nth(5)).toContainText("Peu de candidats");
+    await expect(offres.nth(5)).toContainText("Débutant accepté");
     await contexte.close();
   });
 
