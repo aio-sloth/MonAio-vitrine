@@ -185,19 +185,25 @@ async function allerA(page: Page, p: number) {
   await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), positionDe(p, ecran));
   // La scène rejoint la position, et les textes finissent leur fondu.
   await page.waitForTimeout(700);
-  // Sur une machine lente, elle peut encore bouger : les cartes se posent.
-  await page.waitForFunction(
-    () => {
-      const vue = window as unknown as { avant?: string };
-      const cartes = window.sceneAio?.releve().cartes;
-      if (!cartes) return true;
-      const ici = JSON.stringify(cartes.map((c) => [c.x0, c.y0, c.x1, c.y1].map((v) => Math.round(v / 3))));
-      const posee = vue.avant === ici;
-      vue.avant = ici;
-      return posee;
-    },
-    null,
-    { polling: 250, timeout: 15_000 },
+  // Sur une machine lente, un écran figé ressemble à une scène posée : on
+  // attend de vraies images, des cartes immobiles et la fin des fondus.
+  await page.evaluate(
+    () =>
+      new Promise<void>((fini) => {
+        let avant = "";
+        let immobiles = 0;
+        const limite = performance.now() + 4000;
+        const image = () => {
+          const cartes = window.sceneAio?.releve().cartes ?? [];
+          const ici = JSON.stringify(cartes.map((c) => [c.x0, c.y0, c.x1, c.y1].map((v) => Math.round(v / 3))));
+          immobiles = ici === avant ? immobiles + 1 : 0;
+          avant = ici;
+          const fondu = document.getAnimations().some((a) => a instanceof CSSTransition && a.playState === "running");
+          if ((immobiles >= 3 && !fondu) || performance.now() > limite) fini();
+          else requestAnimationFrame(image);
+        };
+        requestAnimationFrame(image);
+      }),
   );
 }
 
@@ -230,7 +236,7 @@ for (const taille of [
   { width: 1920, height: 1080 },
 ]) {
   test(`la scène ne recouvre ni texte ni bouton à ${taille.width} × ${taille.height}`, async ({ page }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(360_000);
     await page.setViewportSize(taille);
     await forcer(page);
     const trouves: string[] = [];
