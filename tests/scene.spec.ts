@@ -308,3 +308,32 @@ test("la 3D qui arrive ne déplace pas la barre d’avancement sous les yeux de 
   await page.waitForFunction(() => !!window.sceneAio, null, { timeout: 30_000 });
   expect(Math.abs((await titre.boundingBox())!.y - avant)).toBeLessThanOrEqual(2);
 });
+
+test.describe("au toucher", () => {
+  test.use({ viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true });
+
+  const titres = ["Suivi des candidatures", "CV modulable", "Offres réunies", "Annuaire des entreprises", "Événements professionnels"];
+
+  test("dans la couronne, un geste vif montre l’objet suivant, sans en sauter", async ({ page }) => {
+    await forcer(page);
+    const doigt = await page.context().newCDPSession(page);
+    const glisser = async (de: number, a: number) => {
+      const point = (y: number) => [{ x: 195, y }];
+      await doigt.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: point(de) });
+      await doigt.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: point(a) });
+      await doigt.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    const titre = (nom: string) => page.locator("[data-cran] .titre", { hasText: nom });
+    await page.evaluate((y) => scrollTo(0, y), positionDe(palier(0), 760));
+    await expect(titre(titres[0]!)).toBeInViewport();
+    await expect(page.locator("[data-cran][data-visible] .titre")).toHaveText(titres[0]!);
+    for (const nom of titres.slice(1)) {
+      await glisser(600, 200);
+      await expect(page.locator("[data-cran][data-visible] .titre")).toHaveText(nom);
+    }
+    for (const nom of titres.slice(0, -1).reverse()) {
+      await glisser(200, 600);
+      await expect(page.locator("[data-cran][data-visible] .titre")).toHaveText(nom);
+    }
+  });
+});

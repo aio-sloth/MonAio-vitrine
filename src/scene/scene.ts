@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// La première scène : les outils éparpillés écrasent Aïo, s'alignent en
-// l'air, puis entrent un à un dans le suivi des candidatures. Les textes
+// La première scène : les outils éparpillés écrasent Aïo, forment une
+// couronne autour de lui, puis entrent un à un dans le suivi des candidatures. Les textes
 // restent en HTML.
 import {
   AmbientLight, CanvasTexture, DirectionalLight, DoubleSide, Group, HemisphereLight, MathUtils,
@@ -14,7 +14,7 @@ import { CANDIDATURES, type Candidature } from "../lib/accueil/candidatures.js";
 import { creerAio, RAYON, UNITE } from "./aio.js";
 import { creerAnnuaire } from "./annuaire.js";
 import { creerCarte, type Carte } from "./cartes.js";
-import { CHUTES, COURONNE, cranVise, DECLIC, ecrans, entree, FILE, FIN, SUIVI, TOUR } from "./deroule.js";
+import { CHUTES, COURONNE, cranVise, DECLIC, ecrans, entree, FILE, FIN, SUIVI, TEXTES, TOUR } from "./deroule.js";
 import type { Expression } from "./expressions.js";
 import { ENCRE, FAMILLES, OUTILS, PILE, type Famille, type Plume } from "./outils.js";
 
@@ -217,7 +217,8 @@ export async function demarrer({ toile, progression, zone, police, tropLente, le
 
     const aligne = part(p, COURONNE);
     cran = damp(cran, cranVise(progression()), 10, dt);
-    const enCouronne = p >= (COURONNE[0] + COURONNE[1]) / 2 && p < TOUR[1];
+    // Le titre prend le relais du texte d'avant, et le tient jusqu'au suivant.
+    const enCouronne = p >= TEXTES.dispersion[1] && p < TOUR[1];
     pose?.(enCouronne && Math.abs(cran - Math.round(cran)) < 0.12 ? Math.round(cran) : -1);
     const enFile = passe(p, FILE);
     const rassemble = smoothstep(p, DECLIC[1], COURONNE[1]);
@@ -253,7 +254,7 @@ export async function demarrer({ toile, progression, zone, police, tropLente, le
       const cede = k.endsWith("0") ? z[k] > libre[k] : z[k] < libre[k];
       libre[k] = cede ? z[k] : damp(libre[k], z[k], 6, dt);
     }
-    // [largeur, hauteur, centre vertical] du désordre, de l'étagère, du suivi.
+    // [largeur, hauteur, centre vertical] du désordre, de la couronne, du suivi.
     type Cadre = [number, number, number];
     const desordre: Cadre = large ? [12, 7.8, -1.2] : [6.3, 8.6, -1.55];
     const couronne: Cadre = large ? [11, 9.2, -0.3] : [5.8, 9.2, -0.3];
@@ -439,9 +440,8 @@ export async function demarrer({ toile, progression, zone, police, tropLente, le
       if (++secondes > 2) {
         lentes = parSeconde < 24 ? lentes + 1 : 0;
         molles = parSeconde < 42 ? molles + 1 : 0;
-        const plancher = Math.min(devicePixelRatio, 1.5);
-        if (molles >= 2 && definition > plancher) {
-          definition = Math.max(plancher, definition - 0.35);
+        if (molles >= 2 && definition > 1) {
+          definition = Math.max(1, definition - 0.35);
           rendu.setPixelRatio(definition);
           molles = lentes = 0;
           l = 0;

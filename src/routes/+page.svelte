@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   import Contacter from "#lib/Contacter.svelte";
   import { CANDIDATURES } from "#lib/accueil/candidatures.js";
 
-  const COURONNE = [
+  const BESOINS = [
     ["Suivi des candidatures", "Un seul suivi, à la place du tableur qui n’en finit pas."],
     ["CV modulable", "Ajusté pour chaque candidature, et la version envoyée est gardée."],
     ["Offres réunies", "Celles que MonAïo trouve, et celles vues ailleurs que vous ajoutez."],
@@ -41,17 +41,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   Faites défiler. Les personnes et les entreprises sont fictives.
 </p>
 
-<!-- Avec la 3D : ce que dit la couronne, et la mention qui reste en haut. -->
-<p class="mention-scene" data-mention>En développement&nbsp;: tout n’est pas encore prêt, le détail est plus bas.</p>
-<ol class="couronne-scene">
-  {#each COURONNE as [titre, phrase] (titre)}
-    <li data-cran>
-      <p class="titre">{titre}</p>
-      <p class="phrase">{phrase}</p>
-    </li>
-  {/each}
-</ol>
-
 <!-- Le premier écran remplit la fenêtre et laisse voir qu'une suite vient. -->
 <div data-texte="accueil" class="texte-scene grid min-h-[calc(100svh-13rem)] content-center items-center gap-8 py-4 min-[56.25rem]:grid-cols-[minmax(0,6fr)_minmax(0,4fr)]">
   <div data-bloc class="flex max-w-2xl flex-col items-start gap-4 md:gap-6">
@@ -71,6 +60,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <!-- La place de la scène à venir, dans le halo. -->
   <Aio class="aio-fixe w-32 justify-self-center min-[56.25rem]:w-[min(100%,18rem)]" />
 </div>
+
+<!-- Avec la 3D : ce que dit la couronne, et la mention qui reste en haut. -->
+<p class="mention-scene" data-mention>En développement&nbsp;: tout n’est pas encore prêt, le détail est plus bas.</p>
+<ol class="couronne-scene">
+  {#each BESOINS as [titre, phrase] (titre)}
+    <li data-cran>
+      <p class="titre">{titre}</p>
+      <p class="phrase">{phrase}</p>
+    </li>
+  {/each}
+</ol>
 
 <section aria-labelledby="besoins-titre" class="besoins border-t border-surface/15 pt-12 md:pt-20">
   <div data-texte="dispersion" class="texte-scene">

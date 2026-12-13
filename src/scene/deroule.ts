@@ -26,6 +26,8 @@ const PAS = (TOUR[1] - TOUR[0]) / CRANS;
 export const cranVise = (p: number) => Math.min(CRANS - 1, Math.max(0, Math.floor((p - TOUR[0]) / PAS)));
 /** Le milieu du palier du cran `i`. */
 export const palier = (i: number) => TOUR[0] + (i + 0.7) * PAS;
+/** Où l'on reprend la page en sortant de la couronne, au toucher. */
+export const APRES_COURONNE = ecrans(4.45);
 /** La couronne s'ouvre : les objets se mettent en file à côté du suivi. */
 export const FILE: Intervalle = de(4.3, 4.55);
 /** Le cadre du suivi arrive. */
@@ -40,7 +42,7 @@ export const CHUTES = [ecrans(0.5), ecrans(1), ecrans(1.5)] as const;
 export const TEXTES = {
   accueil: de(0, 0.9),
   dispersion: de(0.9, 2.06),
-  rangement: de(4.35, 5.3),
+  rangement: [TOUR[1], ecrans(5.3)],
   suivi: de(5.34, 5.9),
 } as const satisfies Record<string, Intervalle>;
 

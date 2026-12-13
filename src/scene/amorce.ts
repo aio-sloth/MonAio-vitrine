@@ -5,7 +5,7 @@
 // Le seul script que reçoit tout visiteur de l'Accueil. Le texte et le
 // contact sont déjà lisibles : il décide ensuite si la 3D se charge. Sans
 // elle, la page reste la version en texte, chaque scène à l'état rangé.
-import { course as mesures, CRANS, ecrans, palier, positionDe, progressionA, TEXTES, type Texte } from "./deroule.js";
+import { APRES_COURONNE, course as mesures, CRANS, ecrans, palier, positionDe, progressionA, TEXTES, type Texte } from "./deroule.js";
 import type { Scene } from "./scene.js";
 
 declare global {
@@ -108,20 +108,26 @@ async function lancer() {
   racine.classList.add("avec-scene");
   if (plusBas && suite) scrollBy({ top: suite.getBoundingClientRect().top - avant, behavior: "instant" });
   relayer();
-  const arrets = Array.from({ length: CRANS + 2 }, () => {
+  const creerArret = () => {
     const arret = document.createElement("div");
     arret.className = "arret-couronne";
     document.body.append(arret);
     return arret;
-  });
-  const [libreAvant, libreApres, ...tenus] = arrets as unknown as [HTMLElement, HTMLElement, ...HTMLElement[]];
-  tenus.forEach((arret, i) => (arret.style.top = `${positionDe(palier(i), ecran)}px`));
+  };
+  const libreAvant = creerArret();
+  const libreApres = creerArret();
+  const paliers = Array.from({ length: CRANS }, (_, i) => positionDe(palier(i), ecran));
+  const arrets = [libreAvant, libreApres, ...paliers.map((y) => {
+    const arret = creerArret();
+    arret.style.top = `${y}px`;
+    return arret;
+  })];
   function placerPlages() {
     // Jusqu'au premier objet, et dès que le dernier est passé.
     libreAvant.dataset.plage = libreApres.dataset.plage = "";
     libreAvant.style.top = "0";
     libreAvant.style.height = `${positionDe(palier(0), ecran) + screen.height}px`;
-    const apres = positionDe(ecrans(4.35), ecran);
+    const apres = positionDe(TEXTES.rangement[0], ecran);
     libreApres.style.top = `${apres}px`;
     libreApres.style.height = "0";
     libreApres.style.height = `${document.documentElement.scrollHeight - apres}px`;
@@ -130,26 +136,50 @@ async function lancer() {
 
   // Le navigateur laisse un élan vif passer par-dessus les arrêts : au doigt,
   // dans la couronne, un geste vaut un objet, quelle que soit sa vitesse.
-  const paliers = Array.from({ length: CRANS }, (_, i) => positionDe(palier(i), ecran));
   const dedans = () => scrollY > paliers[0]! - 8 && scrollY < paliers.at(-1)! + 8;
-  let appui: number | undefined;
-  const surAppui = (e: TouchEvent) => (appui = dedans() && e.touches.length === 1 ? e.touches[0]!.clientY : undefined);
+  // Page agrandie avec les doigts : elle se déplace comme partout ailleurs.
+  const agrandie = () => (visualViewport?.scale ?? 1) > 1.01;
+  let appui: { x: number; y: number } | undefined;
+  /** Le dernier objet demandé, tant que le défilement doux le rejoint. */
+  let demande: { rang: number; quand: number } | undefined;
+  const surAppui = (e: TouchEvent) => {
+    const doigt = e.touches[0]!;
+    appui = dedans() && !agrandie() && e.touches.length === 1 ? { x: doigt.clientX, y: doigt.clientY } : undefined;
+  };
   const surLever = (e: TouchEvent) => {
-    if (appui === undefined) return;
-    const geste = appui - e.changedTouches[0]!.clientY;
+    if (!appui) return;
+    const geste = appui.y - e.changedTouches[0]!.clientY;
+    const travers = appui.x - e.changedTouches[0]!.clientX;
     appui = undefined;
-    if (Math.abs(geste) < 30) return;
-    const ici = paliers.reduce((n, y, i) => (Math.abs(y - scrollY) < Math.abs(paliers[n]! - scrollY) ? i : n), 0);
-    const suivant = ici + Math.sign(geste);
+    if (Math.abs(geste) < 30 || Math.abs(travers) > Math.abs(geste)) return;
+    const proche = paliers.reduce((n, y, i) => (Math.abs(y - scrollY) < Math.abs(paliers[n]! - scrollY) ? i : n), 0);
+    const ici = demande && performance.now() - demande.quand < 600 ? demande.rang : proche;
+    const rang = ici + Math.sign(geste);
     // Au-delà du premier ou du dernier, on sort de la couronne.
-    const but = paliers[suivant] ?? (suivant < 0 ? paliers[0]! - ecran - 4 : positionDe(ecrans(4.45), ecran));
+    const but = paliers[rang] ?? (rang < 0 ? paliers[0]! - ecran - 4 : positionDe(APRES_COURONNE, ecran));
+    demande = paliers[rang] === undefined ? undefined : { rang, quand: performance.now() };
     scrollTo({ top: but, behavior: "smooth" });
   };
-  const tenir = () => racine.classList.toggle("dans-couronne", dedans());
-  addEventListener("touchstart", surAppui, { passive: true });
-  addEventListener("touchend", surLever, { passive: true });
-  addEventListener("scroll", tenir, { passive: true });
-  tenir();
+  const tenir = () => racine.classList.toggle("dans-couronne", dedans() && !agrandie());
+  if (matchMedia("(pointer: coarse)").matches) {
+    addEventListener("touchstart", surAppui, { passive: true });
+    addEventListener("touchend", surLever, { passive: true });
+    addEventListener("scroll", tenir, { passive: true });
+    visualViewport?.addEventListener("resize", tenir);
+    tenir();
+  }
+
+  // La barre d'adresse change la hauteur sans rien à remesurer ; seule une
+  // largeur nouvelle, le téléphone tourné, refait les mesures.
+  let largeur = innerWidth;
+  const surTaille = () => {
+    if (innerWidth !== largeur) {
+      largeur = innerWidth;
+      marge = undefined;
+      placerPlages();
+    }
+    relayer();
+  };
 
   let scene: Scene | undefined;
   const arreter = () => {
@@ -159,6 +189,8 @@ async function lancer() {
     removeEventListener("touchstart", surAppui);
     removeEventListener("touchend", surLever);
     removeEventListener("scroll", tenir);
+    visualViewport?.removeEventListener("resize", tenir);
+    removeEventListener("resize", surTaille);
     racine.classList.remove("dans-couronne");
     removeEventListener("scroll", relayer);
     racine.classList.remove("avec-scene");
@@ -184,11 +216,7 @@ async function lancer() {
   if (force) window.sceneAio = scene;
 
   addEventListener("scroll", relayer, { passive: true });
-  addEventListener("resize", () => {
-    marge = undefined; // le téléphone a pu tourner
-    placerPlages();
-    relayer();
-  }, { passive: true });
+  addEventListener("resize", surTaille, { passive: true });
   toile.addEventListener("webglcontextlost", arreter);
   mouvementReduit.addEventListener("change", (e) => e.matches && arreter());
   // Au clavier, un texte caché qui reçoit le focus se montre.
