@@ -185,6 +185,20 @@ async function allerA(page: Page, p: number) {
   await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), positionDe(p, ecran));
   // La scène rejoint la position, et les textes finissent leur fondu.
   await page.waitForTimeout(700);
+  // Sur une machine lente, elle peut encore bouger : les cartes se posent.
+  await page.waitForFunction(
+    () => {
+      const vue = window as unknown as { avant?: string };
+      const cartes = window.sceneAio?.releve().cartes;
+      if (!cartes) return true;
+      const ici = JSON.stringify(cartes.map((c) => [c.x0, c.y0, c.x1, c.y1].map((v) => Math.round(v / 3))));
+      const posee = vue.avant === ici;
+      vue.avant = ici;
+      return posee;
+    },
+    null,
+    { polling: 250, timeout: 15_000 },
+  );
 }
 
 const releve = (page: Page): Promise<Releve> => page.evaluate(() => window.sceneAio!.releve());

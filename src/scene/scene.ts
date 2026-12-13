@@ -209,17 +209,20 @@ export async function demarrer({ toile, progression, zone, police, tropLente, le
 
   function image(maintenant: number) {
     demande = requestAnimationFrame(image);
-    const dt = clamp((maintenant - avant) / 1000, 0, 0.05);
+    // À peu d'images par seconde, l'animation suit encore le temps réel.
+    const dt = clamp((maintenant - avant) / 1000, 0, 0.25);
     avant = maintenant;
     temps += dt;
     cadrer();
     p = damp(p, progression(), 12, dt);
 
     const aligne = part(p, COURONNE);
-    cran = damp(cran, cranVise(progression()), 10, dt);
+    const vise = cranVise(progression());
+    cran = damp(cran, vise, 10, dt);
     // Le titre prend le relais du texte d'avant, et le tient jusqu'au suivant.
     const enCouronne = p >= TEXTES.dispersion[1] && p < TOUR[1];
-    pose?.(enCouronne && Math.abs(cran - Math.round(cran)) < 0.12 ? Math.round(cran) : -1);
+    // Arrivé, pas de passage : sinon la carte, encore en route, couvre le titre.
+    pose?.(enCouronne && Math.abs(cran - vise) < 0.03 ? vise : -1);
     const enFile = passe(p, FILE);
     const rassemble = smoothstep(p, DECLIC[1], COURONNE[1]);
     const vols = Object.fromEntries(FAMILLES.map((f, i) => [f, part(p, entree(i))])) as Record<Famille, number>;
