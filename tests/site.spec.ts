@@ -14,13 +14,11 @@ const TITRE =
 const PAGES = [
   { chemin: "/", titre: TITRE, contact: "Parlons de vos besoins" },
   { chemin: "/decouvrir/", titre: "Découvrir l’outil", contact: "Contact" },
-  { chemin: "/demo/", titre: "Démo", contact: "Contact" },
   { chemin: "/mentions-legales/", titre: "Mentions légales", contact: "Contact" },
 ];
 const ONGLETS = [
   { nom: "Accueil", chemin: "/", titre: TITRE },
   { nom: "Découvrir l’outil", chemin: "/decouvrir/", titre: "Découvrir l’outil" },
-  { nom: "Démo", chemin: "/demo/", titre: "Démo" },
 ];
 // 150 Ko transférés par page, police comprise.
 const BUDGET_PAGE = 150_000;
@@ -76,7 +74,7 @@ test("« Parler de vos besoins » prépare un message vers l’adresse affichée
   expect(adresse.search).not.toContain("+");
 });
 
-test.describe("les trois onglets", () => {
+test.describe("les deux onglets", () => {
   for (const courant of ONGLETS) {
     test(`marquent « ${courant.nom} » comme onglet courant`, async ({ page }) => {
       await page.goto(courant.chemin);
@@ -104,7 +102,7 @@ test.describe("les trois onglets", () => {
   });
 
   test("s’atteignent au clavier, le focus se voit", async ({ page }) => {
-    await page.goto("/demo/");
+    await page.goto("/decouvrir/");
     const navigation = page.getByRole("navigation", { name: "Principale" });
     for (const onglet of ONGLETS) {
       const lien = navigation.getByRole("link", { name: onglet.nom, exact: true });
@@ -145,6 +143,16 @@ for (const { chemin, contact: titreContact } of PAGES) {
     const lien = contact.getByRole("link", { name: "Parler de vos besoins" });
     expect(await lien.getAttribute("href")).toMatch(/^mailto:contact@monaio\.fr\?/);
     await expect(contact.getByText("contact@monaio.fr", { exact: true })).toBeVisible();
+  });
+
+  test(`${chemin} propose la visio et dit l’instance d’essai prévue`, async ({ page }) => {
+    await page.goto(chemin);
+    const contact = page.getByRole("region", { name: titreContact, exact: true });
+    await expect(contact).toContainText("Je peux vous montrer l’outil en visio, avec des données fictives.");
+    await expect(contact).toContainText(
+      "MonAïo est en cours de développement. Instance d’essai sur demande : prévue.",
+    );
+    await expect(contact).not.toContainText(/bientôt|\b20\d\d\b/i);
   });
 }
 
@@ -542,57 +550,4 @@ test("aucun lien interne ni fichier n’est cassé", async ({ page, baseURL }) =
   }
   expect(casses).toEqual([]);
   expect(vues.size).toBeGreaterThanOrEqual(PAGES.length);
-});
-
-test.describe("la page Démo", () => {
-  // Sans JavaScript : la liste triée est dans le HTML reçu.
-  const liste = (page: Page) => page.getByRole("list", { name: "Offres triées" });
-
-  test("trie les offres fictives et dit pourquoi, même sans JavaScript", async ({
-    browser,
-    baseURL,
-  }) => {
-    const contexte = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await contexte.newPage();
-    await page.goto("/demo/");
-    const offres = liste(page).getByRole("listitem").filter({
-      has: page.getByRole("heading", { level: 3 }),
-    });
-    // Les compétences pèsent le plus, puis l'expérience, l'âge et le salaire.
-    await expect(offres.getByRole("heading", { level: 3 })).toHaveText([
-      "Développeur back-end Python",
-      "Développeur back-end Python",
-      "Développeur Python junior",
-      "Administrateur systèmes Linux",
-      "Développeur full stack",
-      "Alternance développeur web",
-      "Ingénieur DevOps",
-    ]);
-    await expect(offres.first()).toContainText("Rennes");
-    await expect(offres.nth(1)).toContainText("Nantes");
-    await expect(offres.first()).toContainText("2 compétences de votre profil sur 3 demandées");
-    await expect(offres.first()).toContainText("Salaire dans votre fourchette");
-    await expect(offres.nth(1)).toContainText("Lieu à vérifier");
-    await expect(offres.nth(3)).toContainText("Demande 36 mois d’expérience");
-    await expect(offres.nth(5)).toContainText("Peu de candidats");
-    await expect(offres.nth(5)).toContainText("Débutant accepté");
-    await contexte.close();
-  });
-
-  test("n’affiche aucune note", async ({ page }) => {
-    await page.goto("/demo/");
-    const texte = await page.getByRole("main").innerText();
-    expect(texte).not.toMatch(/\bscore\b|\bpoints?\b|\d\s*\/\s*(5|10|100)\b|\d\s*%/i);
-  });
-
-  test("note et affiche la version d’origine du classement", async ({ page }) => {
-    await page.goto("/demo/");
-    await expect(page.getByRole("main")).toContainText("Version d’origine du classement : f2738ea");
-    await expect(page.getByRole("main")).toContainText("Offres, entreprises et salaires inventés");
-  });
-
-  test("annonce l’instance d’essai comme prévue", async ({ page }) => {
-    await page.goto("/demo/");
-    await expect(page.getByRole("main")).toContainText("Instance d’essai sur demande : prévue.");
-  });
 });

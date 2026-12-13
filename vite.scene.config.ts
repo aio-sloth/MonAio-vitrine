@@ -4,12 +4,10 @@
 
 // La scène se construit à part : SvelteKit n'envoie aucun script
 // (`csr = false`), l'Accueil charge la 3D et les fiches de la barre
-// d'avancement, la Démo son parcours (des composants Svelte).
-import { svelte } from "@sveltejs/vite-plugin-svelte";
+// d'avancement.
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [svelte()],
   publicDir: false,
   base: "./",
   build: {
@@ -18,7 +16,7 @@ export default defineConfig({
     modulePreload: false,
     chunkSizeWarningLimit: 800,
     rolldownOptions: {
-      input: { amorce: "src/scene/amorce.ts", fiche: "src/scene/fiche.ts", demo: "src/scene/demo.ts" },
+      input: { amorce: "src/scene/amorce.ts", fiche: "src/scene/fiche.ts" },
       output: { entryFileNames: "[name].js", chunkFileNames: "[name]-[hash].js" },
     },
   },

@@ -17,11 +17,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
   const accueil = $derived(page.route.id === "/");
 
-  // Les trois onglets. Les chemins se résolvent à l'affichage.
+  // Les deux onglets. Les chemins se résolvent à l'affichage.
   const ONGLETS = [
     { route: "/", nom: "Accueil" },
     { route: "/decouvrir", nom: "Découvrir l’outil" },
-    { route: "/demo", nom: "Démo" },
   ] as const;
 
   const lien =
@@ -56,7 +55,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       {accueil ? "Parlons de vos besoins" : "Contact"}
     </h2>
     <p class="max-w-2xl text-lg text-surface">
-      Écrivez pour parler des besoins de votre structure, d’une source ou du projet.
+      Écrivez pour parler des besoins de votre structure, d’une source ou du projet. Je peux vous
+      montrer l’outil en visio, avec des données fictives.
+    </p>
+    <p class="max-w-2xl text-soft">
+      MonAïo est en cours de développement. Instance d’essai sur demande&nbsp;: prévue.
     </p>
     <Contacter />
   </section>

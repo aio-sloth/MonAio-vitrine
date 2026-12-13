@@ -10,7 +10,6 @@ const PORT = 4173;
 export default defineConfig({
   testDir: "tests",
   // Les tests unitaires tournent avec le lanceur de Node.
-  testIgnore: ["classement/**", "parcours/**"],
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL: `http://localhost:${PORT}` },

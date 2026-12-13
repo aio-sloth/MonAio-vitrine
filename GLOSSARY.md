@@ -42,9 +42,9 @@ _Éviter_ : démo, capture
 L'onglet qui montre pas à pas comment on se sert de MonAïo, avec des captures sur données fictives. Une formation à l'outil pour qui le découvre, pas une référence technique.
 _Éviter_ : documentation, formation (la formation professionnelle y ressemble), manuel, guide d'installation
 
-**Page Démo** :
-L'onglet où le visiteur manipule le tri d'offres fictives. Elle annonce l'instance d'essai sur demande comme prévue.
-_Éviter_ : simulation, essai
+**Présentation** :
+Le mainteneur montre MonAïo en visio à une structure, sur des données fictives, quand elle le demande.
+_Éviter_ : démo, démonstration
 
 **Instance d'essai** :
 Une installation de MonAïo créée sur demande pour une structure, avec ses données fictives, pour 14 jours. Le site la dit prévue tant qu'elle n'existe pas.
