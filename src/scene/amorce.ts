@@ -5,7 +5,7 @@
 // Le seul script que reçoit tout visiteur de l'Accueil. Le texte et le
 // contact sont déjà lisibles : il décide ensuite si la 3D se charge. Sans
 // elle, la page reste la version en texte, chaque scène à l'état rangé.
-import { course as mesures, positionDe, progressionA, TEXTES, type Texte } from "./deroule.js";
+import { course as mesures, CRANS, ecrans, palier, positionDe, progressionA, TEXTES, type Texte } from "./deroule.js";
 import type { Scene } from "./scene.js";
 
 declare global {
@@ -49,6 +49,8 @@ async function lancer() {
   const repere = document.querySelector<HTMLElement>("[data-repere]");
   // La piste se mesure sur la hauteur au chargement : la barre d'adresse qui
   // se replie ne la change pas.
+  const crans = [...document.querySelectorAll<HTMLElement>("[data-cran]")];
+  const mention = document.querySelector<HTMLElement>("[data-mention]");
   const ecran = innerHeight;
   const { total } = mesures(ecran);
   const course = () => total;
@@ -63,16 +65,21 @@ async function lancer() {
       const noms = texte.dataset.texte!.split(" ") as Texte[];
       texte.toggleAttribute("data-visible", noms.some((nom) => dans(p, nom)));
     }
+    mention?.toggleAttribute("data-visible", p >= ecrans(0.9));
     for (const moment of moments) {
       moment.toggleAttribute("data-cache", !dans(p, moment.dataset.moment as Texte));
     }
   }
 
   // L'espace libre pour la scène : à droite du texte, ou dessous sur écran étroit.
+  // Le bas se mesure depuis la toile, dont la hauteur ne change pas : la barre
+  // d'adresse qui revient ne recadre pas la scène.
+  let marge: number | undefined;
   function zone() {
     const cadre = toile!.getBoundingClientRect();
     const large = cadre.width >= 900;
-    const bas = (repere?.getBoundingClientRect().top ?? cadre.bottom) - cadre.top - 12;
+    if (marge === undefined && repere) marge = cadre.bottom - repere.getBoundingClientRect().top;
+    const bas = cadre.height - (marge ?? 0) - 12;
     let droite = 0;
     let dessous = 0;
     for (const texte of textes) {
@@ -85,8 +92,11 @@ async function lancer() {
         dessous = Math.max(dessous, r.bottom - cadre.top);
       }
     }
+    // La mention « En développement » garde sa bande en haut.
+    const haut = mention?.hasAttribute("data-visible") ? mention.getBoundingClientRect().bottom - cadre.top + 8 : 0;
+    dessous = Math.max(dessous, haut - 10);
     return large
-      ? { x0: droite + 24, y0: 40, x1: cadre.width - 24, y1: bas }
+      ? { x0: droite + 24, y0: Math.max(40, haut), x1: cadre.width - 24, y1: bas }
       : { x0: 6, y0: dessous + 10, x1: cadre.width - 6, y1: bas };
   }
 
@@ -98,11 +108,58 @@ async function lancer() {
   racine.classList.add("avec-scene");
   if (plusBas && suite) scrollBy({ top: suite.getBoundingClientRect().top - avant, behavior: "instant" });
   relayer();
+  const arrets = Array.from({ length: CRANS + 2 }, () => {
+    const arret = document.createElement("div");
+    arret.className = "arret-couronne";
+    document.body.append(arret);
+    return arret;
+  });
+  const [libreAvant, libreApres, ...tenus] = arrets as unknown as [HTMLElement, HTMLElement, ...HTMLElement[]];
+  tenus.forEach((arret, i) => (arret.style.top = `${positionDe(palier(i), ecran)}px`));
+  function placerPlages() {
+    // Jusqu'au premier objet, et dès que le dernier est passé.
+    libreAvant.dataset.plage = libreApres.dataset.plage = "";
+    libreAvant.style.top = "0";
+    libreAvant.style.height = `${positionDe(palier(0), ecran) + screen.height}px`;
+    const apres = positionDe(ecrans(4.35), ecran);
+    libreApres.style.top = `${apres}px`;
+    libreApres.style.height = "0";
+    libreApres.style.height = `${document.documentElement.scrollHeight - apres}px`;
+  }
+  placerPlages();
+
+  // Le navigateur laisse un élan vif passer par-dessus les arrêts : au doigt,
+  // dans la couronne, un geste vaut un objet, quelle que soit sa vitesse.
+  const paliers = Array.from({ length: CRANS }, (_, i) => positionDe(palier(i), ecran));
+  const dedans = () => scrollY > paliers[0]! - 8 && scrollY < paliers.at(-1)! + 8;
+  let appui: number | undefined;
+  const surAppui = (e: TouchEvent) => (appui = dedans() && e.touches.length === 1 ? e.touches[0]!.clientY : undefined);
+  const surLever = (e: TouchEvent) => {
+    if (appui === undefined) return;
+    const geste = appui - e.changedTouches[0]!.clientY;
+    appui = undefined;
+    if (Math.abs(geste) < 30) return;
+    const ici = paliers.reduce((n, y, i) => (Math.abs(y - scrollY) < Math.abs(paliers[n]! - scrollY) ? i : n), 0);
+    const suivant = ici + Math.sign(geste);
+    // Au-delà du premier ou du dernier, on sort de la couronne.
+    const but = paliers[suivant] ?? (suivant < 0 ? paliers[0]! - ecran - 4 : positionDe(ecrans(4.45), ecran));
+    scrollTo({ top: but, behavior: "smooth" });
+  };
+  const tenir = () => racine.classList.toggle("dans-couronne", dedans());
+  addEventListener("touchstart", surAppui, { passive: true });
+  addEventListener("touchend", surLever, { passive: true });
+  addEventListener("scroll", tenir, { passive: true });
+  tenir();
 
   let scene: Scene | undefined;
   const arreter = () => {
     scene?.arreter();
     scene = undefined;
+    for (const arret of arrets) arret.remove();
+    removeEventListener("touchstart", surAppui);
+    removeEventListener("touchend", surLever);
+    removeEventListener("scroll", tenir);
+    racine.classList.remove("dans-couronne");
     removeEventListener("scroll", relayer);
     racine.classList.remove("avec-scene");
     piste.style.removeProperty("height");
@@ -114,7 +171,12 @@ async function lancer() {
   };
 
   try {
-    scene = await demarrer({ toile, progression, zone, police, tropLente: force ? undefined : arreter });
+    scene = await demarrer({ toile, progression, zone, police, tropLente: force ? undefined : arreter, legende: (haut, bas) => {
+      racine.style.setProperty("--couronne-haut", `${haut}px`);
+      racine.style.setProperty("--couronne-bas", `${bas}px`);
+    }, pose: (cran) => {
+      for (const [i, c] of crans.entries()) c.toggleAttribute("data-visible", i === cran);
+    } });
   } catch (erreur) {
     arreter();
     throw erreur;
@@ -122,7 +184,11 @@ async function lancer() {
   if (force) window.sceneAio = scene;
 
   addEventListener("scroll", relayer, { passive: true });
-  addEventListener("resize", relayer, { passive: true });
+  addEventListener("resize", () => {
+    marge = undefined; // le téléphone a pu tourner
+    placerPlages();
+    relayer();
+  }, { passive: true });
   toile.addEventListener("webglcontextlost", arreter);
   mouvementReduit.addEventListener("change", (e) => e.matches && arreter());
   // Au clavier, un texte caché qui reçoit le focus se montre.

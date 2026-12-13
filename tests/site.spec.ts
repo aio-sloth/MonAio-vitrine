@@ -270,7 +270,7 @@ const ETAPES = [
   "Trier les offres et voir pourquoi",
   "Ajouter une offre vue ailleurs",
   "Repérer les entreprises où candidater",
-  "Suivre les événements emploi dans son calendrier",
+  "Suivre les événements professionnels dans son calendrier",
   "Être relié à son conseiller",
   "Faire relire son CV par son conseiller",
   "Demander de l’aide à sa structure",
@@ -318,7 +318,7 @@ test.describe("l’Accueil en texte, sans JavaScript", () => {
       "Votre CV de départ ne change pas.",
       "Deux offres reconnues comme semblables tiennent sur une carte.",
       "MonAïo garde son titre, l’entreprise, le lieu et le lien, jamais son texte.",
-      "Ce n’est pas un annuaire.",
+      "La vue ne liste pas toutes les entreprises.",
       "Un lien iCal ajoute vos participations à un agenda comme Nextcloud.",
       "La structure peut déjà inviter son équipe par un lien.",
       "Le rattachement n’a pas d’écran",
@@ -339,7 +339,7 @@ test.describe("l’Accueil en texte, sans JavaScript", () => {
 
   test("garde les entretiens hors du calendrier et n’y promet pas ce qui reste à essayer", async ({ page }) => {
     const avancement = region(page, "Où en est MonAïo");
-    await expect(avancement).toContainText("Les entretiens ne sont pas dans ce calendrier.");
+    await expect(avancement).toContainText("Les entretiens ne sont pas encore dans ce calendrier.");
     await expect(avancement).toContainText("L’arrivée des événements depuis France Travail reste à essayer.");
   });
 

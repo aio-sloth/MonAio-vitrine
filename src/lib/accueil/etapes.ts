@@ -70,16 +70,16 @@ export const ETAPES: Etape[] = [
     nom: "Repérer les entreprises où candidater", etat: "Fonctionne",
     situation: "Pour une candidature spontanée, on cherche les entreprises une par une, site après site.",
     fait: "MonAïo présente les entreprises qui recrutent probablement sur vos postes visés, d’après leurs embauches passées, les plus probables d’abord. Vous lisez leur secteur, leur effectif, leur commune et la liste qui les apporte, puis vous préparez une candidature spontanée.",
-    manque: "Il faut un poste visé, une zone de recherche et une liste d’entreprises abonnée. Sans liste, la vue reste vide. Ce n’est pas un annuaire.",
+    manque: "Il faut un poste visé, une zone de recherche et une liste d’entreprises abonnée. Sans liste, la vue reste vide. La vue ne liste pas toutes les entreprises.",
     saynete: `<div class="carte pose d1"><b>Atelier Girouette</b>20 à 49 salariés, Lyon</div>
       <div class="carte pose d2"><b>Studio Marmotte</b>10 à 19 salariés, Villeurbanne</div>
       <div class="carte pose d3"><b>Pixels du Belvédère</b>6 à 9 salariés, Lyon</div>`,
   },
   {
-    nom: "Suivre les événements emploi dans son calendrier", etat: "Construite, à essayer",
+    nom: "Suivre les événements professionnels dans son calendrier", etat: "Construite, à essayer",
     situation: "Les dates des forums arrivent par des affiches et des e-mails. On les recopie à la main dans son agenda.",
     fait: "L’écran est prévu pour les événements de vos zones de recherche et ceux à distance. Un lien iCal ajoute vos participations à un agenda comme Nextcloud.",
-    manque: "L’arrivée des événements depuis France Travail reste à essayer. Les entretiens ne sont pas dans ce calendrier.",
+    manque: "L’arrivée des événements depuis France Travail reste à essayer. Les meetups et les conférences ne sont pas encore pris en compte. Les entretiens ne sont pas encore dans ce calendrier.",
   },
   {
     nom: "Être relié à son conseiller", etat: "En cours",

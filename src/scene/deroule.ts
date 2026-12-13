@@ -7,32 +7,45 @@
 // sont des parts de la course, de 0 à 1.
 export type Intervalle = readonly [number, number];
 
+/** La course, en écrans : la couronne l'allonge de 0,8 écran. */
+export const ECRANS = 5.8;
+/** Une position donnée en écrans, en part de la course. */
+export const ecrans = (n: number) => n / ECRANS;
+const de = (a: number, b: number): Intervalle => [ecrans(a), ecrans(b)];
+
 /** Le déclic : le désordre s'arrête de peser. */
-export const DECLIC: Intervalle = [0.375, 0.4];
-/** Les outils quittent le sol et s'alignent en l'air, puis on les lit. */
-export const ETAGERE: Intervalle = [0.4, 0.5];
-/** Ils se mettent en file à côté du suivi. */
-export const FILE: Intervalle = [0.535, 0.585];
+export const DECLIC: Intervalle = de(1.875, 2);
+/** Les outils quittent le sol et forment la couronne. */
+export const COURONNE: Intervalle = de(2, 2.3);
+/** La couronne tourne : un cran par besoin, puis un palier pour lire. */
+export const TOUR: Intervalle = de(2.3, 4.3);
+export const CRANS = 5;
+const PAS = (TOUR[1] - TOUR[0]) / CRANS;
+/** L'objet à montrer devant, de 0 à 4. La couronne le rejoint dans le temps :
+ * aucune position du défilement ne la laisse entre deux objets. */
+export const cranVise = (p: number) => Math.min(CRANS - 1, Math.max(0, Math.floor((p - TOUR[0]) / PAS)));
+/** Le milieu du palier du cran `i`. */
+export const palier = (i: number) => TOUR[0] + (i + 0.7) * PAS;
+/** La couronne s'ouvre : les objets se mettent en file à côté du suivi. */
+export const FILE: Intervalle = de(4.3, 4.55);
 /** Le cadre du suivi arrive. */
-export const SUIVI: Intervalle = [0.55, 0.605];
+export const SUIVI: Intervalle = de(4.35, 4.65);
 /** La famille de rang `i` entre dans le suivi, à son tour. */
-export const entree = (i: number): Intervalle => [0.6 + i * 0.055, 0.65 + i * 0.055];
-export const FIN = 0.87;
+export const entree = (i: number): Intervalle => de(4.6 + i * 0.12, 4.82 + i * 0.12);
+export const FIN = ecrans(5.3);
 /** Les offres qui lui tombent dessus : leur chute se joue dans le temps. */
-export const CHUTES = [0.1, 0.2, 0.3] as const;
+export const CHUTES = [ecrans(0.5), ecrans(1), ecrans(1.5)] as const;
 
 /** Les textes qui se relaient, avec la part de course où ils se lisent. */
 export const TEXTES = {
-  accueil: [0, 0.17],
-  dispersion: [0.18, 0.39],
-  rangement: [0.4, 0.865],
-  suivi: [0.88, 1.01],
+  accueil: de(0, 0.9),
+  dispersion: de(0.9, 2.06),
+  rangement: de(4.35, 5.3),
+  suivi: de(5.34, 5.9),
 } as const satisfies Record<string, Intervalle>;
 
 export type Texte = keyof typeof TEXTES;
 
-/** La course, en écrans : la 3D est raccourcie (#739). */
-export const ECRANS = 5;
 /** Le « ! » du déclic se joue sur une plage de défilement multipliée par ce facteur. */
 export const POINT = 10;
 

@@ -82,4 +82,4 @@ export function creerCarte(parent: Object3D, l: number, h: number, dessins: Dess
     },
   };
 }
-export type Carte = ReturnType<typeof creerCarte>;
+export type Carte = Omit<ReturnType<typeof creerCarte>, "bloc"> & { bloc: Mesh };

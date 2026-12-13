@@ -22,6 +22,7 @@ const IMAGES_PAR_SECONDE = 14;
 const POSES: Record<Expression, [number, number, number]> = {
   submerge: [0, 14, -9],
   declic: [0, -12, 0],
+  emerveille: [0, -4, 0],
   concentre: [0, 8, 0],
   soulage: [0, -6, 6],
 };
@@ -100,6 +101,7 @@ export async function creerAio() {
   }
   for (let r = -4; r <= 4; r++) {
     images[`concentre${r}`] = visage(YEUX.attentifs(r), BOUCHES.sourire);
+    images[`emerveille${r}`] = visage(YEUX.emerveilles(r), BOUCHES.grande);
   }
   const textures = new Map(
     await Promise.all(
@@ -145,7 +147,7 @@ export async function creerAio() {
     if (clin === 0) montree = expression;
     let cle: string = montree;
     if (montree === "submerge") cle += Math.floor(tour);
-    if (montree === "concentre") cle += Math.round(clamp(regard, -4, 4));
+    if (montree === "concentre" || montree === "emerveille") cle += Math.round(clamp(regard, -4, 4));
     if (clin > 0) cle = "clin";
     else if (montree === "concentre" && temps % 4 > 3.86) cle = "clinConcentre";
     const texture = textures.get(cle)!;

@@ -12,10 +12,11 @@ import {
 } from "three";
 import { CANDIDATURES, type Candidature } from "../lib/accueil/candidatures.js";
 import { creerAio, RAYON, UNITE } from "./aio.js";
+import { creerAnnuaire } from "./annuaire.js";
 import { creerCarte, type Carte } from "./cartes.js";
-import { CHUTES, DECLIC, entree, ETAGERE, FILE, FIN, SUIVI } from "./deroule.js";
+import { CHUTES, COURONNE, cranVise, DECLIC, ecrans, entree, FILE, FIN, SUIVI, TOUR } from "./deroule.js";
 import type { Expression } from "./expressions.js";
-import { ENCRE, FAMILLES, OUTILS, PILE, PLACES_ETAGERE, type Famille, type Plume } from "./outils.js";
+import { ENCRE, FAMILLES, OUTILS, PILE, type Famille, type Plume } from "./outils.js";
 
 const { lerp, clamp, smoothstep, damp } = MathUtils;
 const part = (v: number, [a, b]: readonly [number, number]) => clamp((v - a) / (b - a), 0, 1);
@@ -45,6 +46,10 @@ type Options = {
   police: string;
   /** Appelée si la scène reste trop lente après avoir baissé sa définition. */
   tropLente?: (() => void) | undefined;
+  /** Où se trouve, à l'écran, le haut et le bas de l'objet de devant. */
+  legende?: ((haut: number, bas: number) => void) | undefined;
+  /** L'objet de devant une fois en place, ou -1 : son titre se montre. */
+  pose?: ((cran: number) => void) | undefined;
 };
 
 // Le sol : les objets en désordre y sont couchés.
@@ -63,9 +68,9 @@ const HAUT_TITRE = 0.66;
 const Y_TITRE = 3.45;
 const yLigne = (i: number) => 2.37 - i * 1.4;
 const PARTS: Record<Famille, (p: Plume, c: Candidature, l: number) => void> = {
-  tableur: ({ ecrire }, c, l) => ecrire(c.poste, 38, 76, 56, 700, ENCRE, l - 400),
-  onglets: ({ ecrire }, c, l) => ecrire(`${c.entreprise}. ${c.canal}.`, 38, 142, 46, 400, "#454e5c", l - 76),
-  mails: ({ g, ecrire }, c, l) => {
+  onglets: ({ ecrire }, c, l) => ecrire(c.poste, 38, 76, 56, 700, ENCRE, l - 400),
+  annuaire: ({ ecrire }, c, l) => ecrire(`${c.entreprise}. ${c.canal}.`, 38, 142, 46, 400, "#454e5c", l - 76),
+  tableur: ({ g, ecrire }, c, l) => {
     g.font = "700 40px system-ui";
     const largeur = g.measureText(c.etat).width + 52;
     g.strokeStyle = "#9aa2ae";
@@ -96,19 +101,16 @@ function flou(interieur: string, exterieur: string) {
   return texture;
 }
 
-// Sur écran étroit, la scène se tient debout : deux colonnes en l'air, un
-// objet par famille.
-const ETAGERE_DEBOUT: Record<Famille, [number, number, number]> = {
-  tableur: [-1.45, 3.25, 0.98],
-  onglets: [1.45, 3.25, 0.98],
-  cv: [-1.5, 1.05, 0.95],
-  agenda: [1.4, 1.05, 0.92],
-  mails: [0, -0.85, 0.95],
-};
+// La couronne, vue d'un peu au-dessus : Aïo au milieu, le besoin de devant
+// en bas, en grand. `c` est le cosinus de l'angle : 1 devant, -0,81 au fond.
+const CENTRE = 0.9;
+const DEVANT_Y = -2.5;
+const hauteurCouronne = (c: number) =>
+  c > 0.31 ? lerp(0.7, DEVANT_Y, (c - 0.31) / 0.69) : lerp(3.4, 0.7, (c + 0.81) / 1.12);
 
-export async function demarrer({ toile, progression, zone, police, tropLente }: Options): Promise<Scene> {
+export async function demarrer({ toile, progression, zone, police, tropLente, legende, pose }: Options): Promise<Scene> {
   const rendu = new WebGLRenderer({ canvas: toile, antialias: true, alpha: true, powerPreference: "high-performance" });
-  let definition = Math.min(devicePixelRatio, 2);
+  let definition = Math.min(devicePixelRatio, 2.75);
   rendu.setPixelRatio(definition);
   const monde = new Monde();
   const camera = new PerspectiveCamera(35, 1, 0.1, 80);
@@ -124,7 +126,10 @@ export async function demarrer({ toile, progression, zone, police, tropLente }: 
   const objets = OUTILS.map((outil, i) => {
     const premier = !vues.has(outil.famille);
     vues.add(outil.famille);
-    return { ...outil, i, premier, carte: creerCarte(plateau, outil.l, outil.h, [outil.dessin], police, anisotropie) };
+    const carte = outil.pageDroite
+      ? creerAnnuaire(plateau, outil.l, outil.h, [outil.dessin, outil.pageDroite], police, anisotropie)
+      : creerCarte(plateau, outil.l, outil.h, [outil.dessin], police, anisotropie);
+    return { ...outil, i, premier, carte };
   });
   const titre = creerCarte(plateau, LARGEUR, HAUT_TITRE, [(p) => p.ecrire("Suivi des candidatures", 38, 104, 60, 800)], police, anisotropie);
   const lignes = CANDIDATURES.map((c) =>
@@ -169,6 +174,7 @@ export async function demarrer({ toile, progression, zone, police, tropLente }: 
 
   const pointeur = { x: 0, y: 0 };
   const suivre = (e: PointerEvent) => {
+    if (e.pointerType === "touch") return;
     pointeur.x = e.clientX / innerWidth - 0.5;
     pointeur.y = e.clientY / innerHeight - 0.5;
   };
@@ -183,10 +189,13 @@ export async function demarrer({ toile, progression, zone, police, tropLente }: 
   let avant = performance.now();
   let temps = 0;
   let regard = 0;
+  let cran = cranVise(p);
   let sauts = 0;
   let images = 0;
   let debut = avant;
   let lentes = 0;
+  let molles = 0;
+  let secondes = 0;
   let anime = true;
   let demande = 0;
   let collision: "visage" | "texte" | null = null;
@@ -206,14 +215,17 @@ export async function demarrer({ toile, progression, zone, police, tropLente }: 
     cadrer();
     p = damp(p, progression(), 12, dt);
 
-    const aligne = part(p, ETAGERE);
+    const aligne = part(p, COURONNE);
+    cran = damp(cran, cranVise(progression()), 10, dt);
+    const enCouronne = p >= (COURONNE[0] + COURONNE[1]) / 2 && p < TOUR[1];
+    pose?.(enCouronne && Math.abs(cran - Math.round(cran)) < 0.12 ? Math.round(cran) : -1);
     const enFile = passe(p, FILE);
-    const rassemble = smoothstep(p, DECLIC[1], DECLIC[1] + 0.08);
+    const rassemble = smoothstep(p, DECLIC[1], COURONNE[1]);
     const vols = Object.fromEntries(FAMILLES.map((f, i) => [f, part(p, entree(i))])) as Record<Famille, number>;
-    const expression: Expression = p < DECLIC[0] ? "submerge" : p < DECLIC[1] ? "declic" : p >= FIN ? "soulage" : "concentre";
+    const expression: Expression = p < DECLIC[0] ? "submerge" : p < DECLIC[1] ? "declic" : p < TOUR[1] ? "emerveille" : p >= FIN ? "soulage" : "concentre";
 
     // Le poids : un objet de plus à chaque seuil, qui tombe dans le temps.
-    const niveau = smoothstep(p, 0.03, 0.34);
+    const niveau = smoothstep(p, ecrans(0.15), ecrans(1.7));
     CHUTES.forEach((seuil, i) => {
       const but = p >= seuil ? 1 : 0;
       const ancien = poses[i]!;
@@ -244,12 +256,12 @@ export async function demarrer({ toile, progression, zone, police, tropLente }: 
     // [largeur, hauteur, centre vertical] du désordre, de l'étagère, du suivi.
     type Cadre = [number, number, number];
     const desordre: Cadre = large ? [12, 7.8, -1.2] : [6.3, 8.6, -1.55];
-    const etagere: Cadre = large ? [9.4, 7.8, -0.1] : [5.9, 8.4, -0.1];
+    const couronne: Cadre = large ? [11, 9.2, -0.3] : [5.8, 9.2, -0.3];
     // Debout, la file passe au-dessus du suivi, qui prend toute la largeur ;
     // la file partie, le suivi et Aïo reprennent la place qu'elle laisse.
-    const reprise = smoothstep(p, 0.85, 0.9);
+    const reprise = smoothstep(p, ecrans(5.15), ecrans(5.4));
     const final: Cadre = large ? [8.4, 7.95, 0] : [5.05, lerp(9.5, 8, reprise), lerp(0.45, -0.25, reprise)];
-    const melange = (k: 0 | 1 | 2) => lerp(desordre[k], lerp(etagere[k], final[k], enFile), rassemble);
+    const melange = (k: 0 | 1 | 2) => lerp(desordre[k], lerp(couronne[k], final[k], enFile), rassemble);
     const echelle = Math.max(0.01, Math.min(((libre.x1 - libre.x0) * unite) / melange(0), ((libre.y1 - libre.y0) * unite) / melange(1)));
     plateau.scale.setScalar(echelle);
     plateau.position.set(((libre.x0 + libre.x1) / 2 - l / 2) * unite, (h / 2 - (libre.y0 + libre.y1) / 2) * unite - melange(2) * echelle, 0);
@@ -259,9 +271,15 @@ export async function demarrer({ toile, progression, zone, police, tropLente }: 
     plateau.rotation.y = damp(plateau.rotation.y, pointeur.x * 0.06 * (1 - rassemble), 8, dt);
     plateau.rotation.x = damp(plateau.rotation.x, pointeur.y * 0.03 * (1 - rassemble), 8, dt);
 
-    // Aïo : au milieu du tas, sous l'étagère, puis à côté du suivi.
+    const surLEcran = (y: number) => h / 2 - (plateau.position.y + y * echelle) / unite;
+    const demi = large ? 1.1 : 0.99;
+    legende?.(surLEcran(DEVANT_Y + demi), surLEcran(DEVANT_Y - demi));
+
+    const rayonX = large ? 4.4 : 2.1;
+
+    // Aïo : au milieu du tas, au centre de la couronne, puis à côté du suivi.
     const ax = lerp(0, large ? 2.95 : 0, enFile);
-    const ay = lerp(lerp(-1.45, large ? -2.65 : -2.95, rassemble), large ? -2.75 : -3.35, enFile) + Math.sin(temps * 1.57) * 0.03;
+    const ay = lerp(lerp(-1.45, CENTRE, smoothstep(rassemble, 0.3, 1)), large ? -2.75 : -3.35, enFile) + Math.sin(temps * 1.57) * 0.03;
     const taille = lerp(lerp(large ? 1.56 : 1.32, 1, rassemble), 0.6, enFile);
     const xSuivi = large ? -0.9 : 0;
     const largeurSol = large ? 1 : 0.46;
@@ -275,16 +293,22 @@ export async function demarrer({ toile, progression, zone, police, tropLente }: 
       let echelleObjet = large ? 0.95 : 0.76;
       let opacite = 1;
 
-      // 1. Du sol à l'étagère : les doubles passent derrière le premier.
+      // 1. Du sol à la couronne : les doubles rejoignent le premier.
       const a = smoothstep(aligne, o.i * 0.02, 0.8 + o.i * 0.02);
-      const [ex, ey, ee] = (large ? PLACES_ETAGERE : ETAGERE_DEBOUT)[o.famille];
-      pos.lerp(new Vector3(ex, ey, o.premier ? 0 : -0.5), a);
+      const rang = FAMILLES.indexOf(o.famille);
+      const angle = ((rang - cran) * Math.PI * 2) / FAMILLES.length;
+      const c = Math.cos(angle);
+      const devant = smoothstep(c, 0.45, 1);
+      pos.lerp(new Vector3(Math.sin(angle) * rayonX, hauteurCouronne(c), c * 0.5 - (o.premier ? 0 : 0.5)), a);
       pos.z += Math.sin(a * Math.PI) * 0.9;
-      echelleObjet = lerp(echelleObjet, Math.min(1, 2.3 / Math.max(o.l, o.h * 1.15)) * ee * (large ? 1 : 0.9), a);
+      const petit = Math.min(1.5 / o.l, 1.1 / o.h) * (large ? 1.4 : 0.95) * (0.9 + 0.1 * c);
+      const grand = Math.min(3.2 / o.l, 2.2 / o.h) * (large ? 1 : 0.9);
+      echelleObjet = lerp(echelleObjet, lerp(petit, grand, devant), a);
       if (!o.premier) opacite *= 1 - smoothstep(a, 0.75, 1);
+      // Au fond de la couronne, l'objet s'efface un peu.
+      else opacite *= lerp(1, lerp(0.55, 1, devant), a * (1 - passe(p, FILE)));
 
       // 2. La file, à côté du suivi.
-      const rang = FAMILLES.indexOf(o.famille);
       const f = passe(p, [FILE[0] + o.i * 0.002, FILE[1] + o.i * 0.002]);
       const place = large
         ? new Vector3(2.75, 3.2 - rang * 1.16, o.premier ? 0 : -0.5)
@@ -309,7 +333,7 @@ export async function demarrer({ toile, progression, zone, police, tropLente }: 
       noeud.rotation.set(-PENTE * (1 - debout) * (1 - dressee), (su > 0 ? -0.2 : 0.2) * (1 - dressee) * debout, tour * (1 - dressee));
       noeud.scale.setScalar(echelleObjet);
       o.carte.regler(opacite, dressee);
-      o.carte.couches[0]!.opacity = opacite;
+      for (const couche of o.carte.couches) couche.opacity = opacite;
 
       const ombreSol = ombresSol[o.i]!;
       ombreSol.position.copy(sol).addScaledVector(NORMALE, -0.1 + o.i * 0.004);
@@ -360,6 +384,15 @@ export async function demarrer({ toile, progression, zone, police, tropLente }: 
       lacet += regard * 0.3;
       tangage += 0.12;
     } else if (expression === "soulage") lacet -= 0.18;
+    // Émerveillé, il suit des yeux l'objet qui arrive, comme d'en haut.
+    const arrivee = Math.round(cran) - cran;
+    if (expression === "emerveille") {
+      regard = damp(regard, clamp(arrivee * 2.5, -1, 1), 10, dt);
+      lacet = regard * 0.5 + pointeur.x * 0.1;
+      tangage = 0.42;
+      vitesse = 6;
+      aio.racine.position.y += Math.max(0, Math.sin(Math.min(1, Math.abs(arrivee) * 2) * Math.PI)) * 0.18 * taille * k;
+    }
     aio.tete.rotation.y = damp(aio.tete.rotation.y, lacet * ROTATION, vitesse, dt);
     aio.tete.rotation.x = damp(aio.tete.rotation.x, tangage * ROTATION, vitesse, dt);
     aio.animer(expression, { dt, temps, regard: regard * 4, niveau, ecrase: ecrase + secousse * 0.16 * Math.max(0, Math.cos(choc.age * 20)) });
@@ -402,12 +435,18 @@ export async function demarrer({ toile, progression, zone, police, tropLente }: 
       const parSeconde = (images * 1000) / (maintenant - debut);
       images = 0;
       debut = maintenant;
-      lentes = parSeconde < 24 ? lentes + 1 : 0;
-      if (parSeconde < 42 && definition > 1) {
-        definition = Math.max(1, definition - 0.35);
-        rendu.setPixelRatio(definition);
-        l = 0;
-      } else if (lentes >= 4) tropLente?.();
+      // Les premières secondes, le chargement pèse : elles ne jugent rien.
+      if (++secondes > 2) {
+        lentes = parSeconde < 24 ? lentes + 1 : 0;
+        molles = parSeconde < 42 ? molles + 1 : 0;
+        const plancher = Math.min(devicePixelRatio, 1.5);
+        if (molles >= 2 && definition > plancher) {
+          definition = Math.max(plancher, definition - 0.35);
+          rendu.setPixelRatio(definition);
+          molles = lentes = 0;
+          l = 0;
+        } else if (lentes >= 4) tropLente?.();
+      }
     }
   }
 

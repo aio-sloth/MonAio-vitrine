@@ -81,8 +81,36 @@
    est la version en texte et rien de ce qui suit ne s'affiche. */
 .toile-scene,
 .repere-scene,
+.mention-scene,
+.couronne-scene,
 .piste-scene {
   display: none;
+}
+
+/* Au doigt, un élan s'arrête à chaque objet de la couronne. */
+@media (pointer: coarse) {
+  html.avec-scene {
+    scroll-snap-type: y mandatory;
+  }
+  /* Dans la couronne, le script avance d'un objet par geste. */
+  html.avec-scene.dans-couronne {
+    touch-action: pan-x pinch-zoom;
+  }
+  .arret-couronne {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    scroll-snap-align: start;
+  }
+  /* Les arrêts de la couronne retiennent l'élan ; les deux plages, avant et
+     après, sont plus hautes que l'écran : le défilement y reste libre. */
+  .arret-couronne:not([data-plage]) {
+    scroll-snap-stop: always;
+  }
+  .arret-couronne[data-plage] {
+    pointer-events: none;
+  }
 }
 
 .avec-scene {
@@ -164,6 +192,56 @@
 
     figure {
       margin-top: 1rem;
+    }
+  }
+
+  .mention-scene,
+  .couronne-scene {
+    display: block;
+    position: fixed;
+    z-index: 1;
+    inset-inline: 1.25rem;
+    text-align: center;
+    pointer-events: none;
+    translate: 0 var(--sortie, 0);
+  }
+
+  .mention-scene {
+    top: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--color-soft);
+    opacity: 0;
+  }
+  .mention-scene[data-visible] {
+    opacity: 1;
+  }
+
+  .couronne-scene {
+    top: 0;
+    li {
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    li[data-visible] {
+      opacity: 1;
+    }
+    .titre,
+    .phrase {
+      position: fixed;
+      inset-inline: 1.25rem;
+    }
+    .titre {
+      top: var(--couronne-haut);
+      translate: 0 calc(-100% - 0.4rem);
+      font-size: clamp(1.25rem, 3vw, 2rem);
+      font-weight: 800;
+    }
+    .phrase {
+      top: calc(var(--couronne-bas) + 1.1rem);
+      margin-inline: auto;
+      max-width: 30em;
+      font-size: clamp(0.9375rem, 1.6vw, 1.25rem);
+      color: var(--color-soft);
     }
   }
 

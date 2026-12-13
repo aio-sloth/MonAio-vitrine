@@ -10,7 +10,7 @@ const D = "#fde8ef";
 const E = "#0f1319";
 const B = "#ffffff";
 
-export type Expression = "submerge" | "declic" | "concentre" | "soulage";
+export type Expression = "submerge" | "declic" | "emerveille" | "concentre" | "soulage";
 export type Geste = "coule" | "tremble" | "surgit" | "scintille";
 
 const trait = (d: string, couleur = E, epaisseur = 5) =>
@@ -37,12 +37,16 @@ const oeilAttentif = (regard: number) => (cote: number) => {
 };
 const oeilGrand = () =>
   `<circle r="18" fill="${B}" stroke="${E}" stroke-width="3"/><circle r="7" fill="${E}"/><circle cx="2" cy="-2.5" r="2" fill="${B}"/>`;
+// Grands yeux brillants, pupilles baissées vers l'objet.
+const oeilEmerveille = (regard: number) => () =>
+  `<circle r="18" fill="${B}" stroke="${E}" stroke-width="3"/><circle cx="${regard * 1.3}" cy="7" r="11" fill="${E}"/><circle cx="${regard * 1.3 + 4}" cy="2.5" r="4" fill="${B}"/><circle cx="${regard * 1.3 - 4}" cy="12" r="2" fill="${B}"/>`;
 const arc = () => trait("M-13 5 Q0 -15 13 5", B, 11) + trait("M-13 5 Q0 -15 13 5", E, 5.5);
 const clin = trait("M-13 0 Q0 7 13 0", E, 5.5);
 
 export const YEUX = {
   spirales: (phase: number) => paire((c) => spirale(-c, phase * -c)),
   grands: () => paire(oeilGrand),
+  emerveilles: (regard: number) => paire(oeilEmerveille(regard)),
   arcs: () => paire(arc),
   attentifs: (regard: number) => paire(oeilAttentif(regard)),
   fermes: () => paire(() => clin),
@@ -100,6 +104,7 @@ export const SYMBOLES: Record<Expression, Symbole[]> = {
       geste: "surgit",
     },
   ],
+  emerveille: [eclat(-118, -70, 14), eclat(116, -84, 18)],
   concentre: [],
   soulage: [eclat(-110, -86, 22), eclat(112, -62, 16), eclat(86, -118, 11)],
 };

@@ -11,6 +11,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   import Contacter from "#lib/Contacter.svelte";
   import { CANDIDATURES } from "#lib/accueil/candidatures.js";
 
+  const COURONNE = [
+    ["Suivi des candidatures", "Un seul suivi, à la place du tableur qui n’en finit pas."],
+    ["CV modulable", "Ajusté pour chaque candidature, et la version envoyée est gardée."],
+    ["Offres réunies", "Celles que MonAïo trouve, et celles vues ailleurs que vous ajoutez."],
+    ["Annuaire des entreprises", "Repérez celles qui recrutent probablement sur vos postes, et candidatez spontanément."],
+    ["Événements professionnels", "Entretiens prévus, forums emploi, meetups et conférences, ajoutés dans un même calendrier relié à votre agenda."],
+  ];
   const rangee = "border-b border-ink/10 px-4 py-3 last:border-b-0 md:px-5";
   const texteSecondaire = "text-sm text-ink/75";
   const pastille = "rounded-full border border-ink/25 px-3 py-0.5 text-sm font-semibold";
@@ -33,6 +40,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <p class="repere-scene" data-repere aria-hidden="true">
   Faites défiler. Les personnes et les entreprises sont fictives.
 </p>
+
+<!-- Avec la 3D : ce que dit la couronne, et la mention qui reste en haut. -->
+<p class="mention-scene" data-mention>En développement&nbsp;: tout n’est pas encore prêt, le détail est plus bas.</p>
+<ol class="couronne-scene">
+  {#each COURONNE as [titre, phrase] (titre)}
+    <li data-cran>
+      <p class="titre">{titre}</p>
+      <p class="phrase">{phrase}</p>
+    </li>
+  {/each}
+</ol>
 
 <!-- Le premier écran remplit la fenêtre et laisse voir qu'une suite vient. -->
 <div data-texte="accueil" class="texte-scene grid min-h-[calc(100svh-13rem)] content-center items-center gap-8 py-4 min-[56.25rem]:grid-cols-[minmax(0,6fr)_minmax(0,4fr)]">

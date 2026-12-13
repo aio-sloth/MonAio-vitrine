@@ -6,7 +6,7 @@
 // texte la remplace, et ce qu'elle ne doit jamais recouvrir. La seule
 // couture ajoutée : à la demande, la scène donne ses rectangles à l'écran.
 import { expect, test, type Page } from "@playwright/test";
-import { DECLIC, positionDe, progressionA } from "../src/scene/deroule.js";
+import { DECLIC, ECRANS, palier, positionDe, progressionA } from "../src/scene/deroule.js";
 import type { Rect, Releve } from "../src/scene/scene.js";
 
 const TITRE =
@@ -28,7 +28,7 @@ test("la course raccourcie : position et progression se répondent, le déclic d
     }
     // Le « ! » : une plage dix fois plus longue qu'à vitesse égale.
     const duree = positionDe(DECLIC[1], ecran) - positionDe(DECLIC[0], ecran);
-    expect(duree).toBeCloseTo(10 * (DECLIC[1] - DECLIC[0]) * 5 * ecran, 3);
+    expect(duree).toBeCloseTo(10 * (DECLIC[1] - DECLIC[0]) * ECRANS * ecran, 3);
     // La course tient en six écrans environ.
     expect(positionDe(1, ecran) / ecran).toBeLessThan(7);
   }
@@ -203,8 +203,8 @@ async function defauts(page: Page, p: number) {
   return { liste: [...new Set(liste)], releve: s, textes: textes.length };
 }
 
-// Les paliers où tout est posé : l'étagère, la file, puis le suivi rangé.
-const RANGES = [0.52, 0.595, 0.9, 1];
+// Les paliers où tout est posé : chaque cran de la couronne, puis le suivi rangé.
+const RANGES = [...[0, 1, 2, 3, 4].map(palier), 0.95, 1];
 const POSITIONS = [...Array.from({ length: 21 }, (_, i) => i / 20), ...RANGES].sort((a, b) => a - b);
 
 for (const taille of [
@@ -244,16 +244,17 @@ for (const taille of [
 test("le contrôle voit une collision provoquée, sur le visage et sur un texte", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await forcer(page);
-  await allerA(page, 0.52);
-  expect((await defauts(page, 0.52)).liste).toEqual([]);
+  await allerA(page, palier(2));
+  expect((await defauts(page, palier(2))).liste).toEqual([]);
 
   await page.evaluate(() => window.sceneAio!.temoin("visage"));
   await page.waitForTimeout(500);
   expect((await releve(page)).visageCache).toBeGreaterThan(0);
 
+  // La scène rangée laisse le texte à gauche : la pousser là doit se voir.
   await page.evaluate(() => window.sceneAio!.temoin("texte"));
-  await page.waitForTimeout(500);
-  expect((await defauts(page, 0.52)).liste.join()).toContain("recouvert");
+  await allerA(page, 0.95);
+  expect((await defauts(page, 0.95)).liste.join()).toContain("recouvert");
 });
 
 test("avec la 3D, les textes se relaient et le suivi reste lisible sans les yeux", async ({ page }) => {
