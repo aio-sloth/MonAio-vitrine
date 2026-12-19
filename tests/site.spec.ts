@@ -21,12 +21,13 @@ const ONGLETS = [
   { nom: "Découvrir l’outil", chemin: "/decouvrir/", titre: "Découvrir l’outil" },
 ];
 // 150 Ko transférés par page, police comprise. « Découvrir l’outil » porte
-// ses captures : 280 Ko en tout, une fois toutes chargées, à densité 1. Un écran
-// dense reçoit les versions @2x, environ deux fois plus lourdes (#743).
+// ses captures : 420 Ko en tout, une fois toutes chargées, à densité 1 (396 Ko
+// mesurés avec les cinq parcours, #746). Un écran dense reçoit les versions @2x,
+// environ deux fois plus lourdes (#743).
 const BUDGET_PAGE = 150_000;
-const BUDGET_DECOUVRIR = 280_000;
+const BUDGET_DECOUVRIR = 420_000;
 // Sur écran dense (2x), les captures @2x pèsent environ le double.
-const BUDGET_DECOUVRIR_DENSE = 520_000;
+const BUDGET_DECOUVRIR_DENSE = 830_000;
 
 // Le point le plus clair du fond Halo, le moins favorable au texte.
 const HALO = "#3a1730";
@@ -603,6 +604,12 @@ test.describe("Découvrir l’outil", () => {
     "Voir l’aperçu avant d’envoyer",
     "Garder la version envoyée",
     "Relire ce qui a changé",
+    "Voir ses offres, les plus pertinentes d’abord",
+    "Lire pourquoi une offre vous est proposée",
+    "Coller le lien et saisir l’essentiel",
+    "La retrouver dans les mises de côté",
+    "Voir les entreprises qui recrutent probablement",
+    "Préparer une candidature spontanée",
   ];
 
   test("déroule les gestes du suivi puis du CV dans l’ordre, sans JavaScript", async ({ browser, baseURL }) => {
@@ -610,7 +617,13 @@ test.describe("Découvrir l’outil", () => {
     const page = await contexte.newPage();
     await page.goto("/decouvrir/");
     const parcours = await page.getByRole("heading", { level: 2 }).allInnerTexts();
-    expect(parcours.slice(0, 2)).toEqual(["Suivre ses candidatures", "Adapter son CV à une candidature"]);
+    expect(parcours.slice(0, 5)).toEqual([
+      "Suivre ses candidatures",
+      "Adapter son CV à une candidature",
+      "Trier les offres et voir pourquoi",
+      "Garder une offre vue ailleurs",
+      "Repérer les entreprises où candidater",
+    ]);
     const titres = await page.getByRole("heading", { level: 3 }).allInnerTexts();
     expect(titres.map((t) => t.trim())).toEqual(GESTES);
     await contexte.close();
@@ -639,6 +652,15 @@ test.describe("Découvrir l’outil", () => {
       const src = new URL((await image.getAttribute("src"))!, page.url());
       expect(src.host).toBe(new URL(baseURL!).host);
     }
+  });
+
+  test("reprend les limites des étapes, dont la liste d’entreprises abonnée", async ({ page }) => {
+    await page.goto("/decouvrir/");
+    const main = page.getByRole("main");
+    await expect(main.getByText("Ce qui manque.")).toHaveCount(2);
+    await expect(main).toContainText("une liste d’entreprises abonnée. Sans liste, la vue reste vide.");
+    await expect(main).toContainText("La vue ne liste pas toutes les entreprises.");
+    await expect(main).toContainText("dans les logiciels de recrutement des employeurs, n’a pas encore été essayée");
   });
 
   test("dit « Prévue » pour ce qui ne fonctionne pas encore", async ({ page }) => {

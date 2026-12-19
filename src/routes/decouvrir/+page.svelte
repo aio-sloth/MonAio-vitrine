@@ -6,8 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script lang="ts">
   import { asset } from "$app/paths";
+  import { ETAPES } from "#lib/accueil/etapes.js";
 
-  // Les parcours du suivi et du CV, geste par geste. Chaque geste a été fait
+  // Les parcours du suivi, du CV, des offres, de l’offre vue ailleurs et des entreprises, geste par geste. Chaque geste a été fait
   // à l'écran sur une instance locale (#706). Les captures viennent de cette instance,
   // avec des données fictives ; aucune ne montre le canal « Annonce ».
   const SUIVI = [
@@ -121,16 +122,102 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     },
   ] as const;
 
+  const OFFRES = [
+    {
+      titre: "Voir ses offres, les plus pertinentes d’abord",
+      texte:
+        "Le feed montre les offres de votre poste visé et de votre zone. Chaque carte dit combien des compétences demandées figurent dans votre profil. Deux offres semblables tiennent sur une carte, avec un lien vers l’autre source.",
+      image: "offres-liste", fichier: "captures/offres-liste.webp", grande: "captures/offres-liste@2x.webp", mobile: "captures/m-offres-liste.webp", mobileGrande: "captures/m-offres-liste@2x.webp", mLargeur: 375, mHauteur: 644,
+      largeur: 872,
+      hauteur: 470,
+      alt: "Le feed « 4 offres pour vous », trié par « Les plus pertinentes ». Développeur / Développeuse web (H/F) chez Atelier Girouette fictif, 32–36 k€ par an, 4 compétences sur 4, « Aussi publiée sur Greenhouse » ; puis Intégrateur / Intégratrice web chez Studio Marmotte fictif, 4 compétences sur 4.",
+    },
+    {
+      titre: "Lire pourquoi une offre vous est proposée",
+      texte:
+        "La fiche donne ses raisons : les compétences demandées qui sont dans votre profil, et l’expérience demandée. Seules les compétences du référentiel comptent dans le classement.",
+      image: "offres-fiche", fichier: "captures/offres-fiche.webp", grande: "captures/offres-fiche@2x.webp", mobile: "captures/m-offres-fiche.webp", mobileGrande: "captures/m-offres-fiche@2x.webp", mLargeur: 375, mHauteur: 844,
+      largeur: 672,
+      hauteur: 712,
+      alt: "La fiche d’une offre de Développeur front-end chez Coopérative Lanterne fictive. La rubrique « Pourquoi cette offre » dit « 1 des 3 compétences demandées » et « 3 ans d’expérience demandés ». Les compétences demandées sont JavaScript, cochée, React et TypeScript.",
+    },
+  ] as const;
+
+  const AILLEURS = [
+    {
+      titre: "Coller le lien et saisir l’essentiel",
+      texte:
+        "Vous collez le lien, puis saisissez le titre, l’entreprise et le lieu. MonAïo ne lit pas la page : il garde ces informations et le lien, jamais le texte de l’offre.",
+      image: "reperer-formulaire", fichier: "captures/reperer-formulaire.webp", grande: "captures/reperer-formulaire@2x.webp", mobile: "captures/m-reperer-formulaire.webp", mobileGrande: "captures/m-reperer-formulaire@2x.webp", mLargeur: 375, mHauteur: 856,
+      largeur: 480,
+      hauteur: 783,
+      alt: "Le formulaire « Repérer une offre » rempli : lien de l’offre, titre Intégratrice web, entreprise Studio Aubépine, lieu Lyon, avec le bouton « Repérer cette offre ».",
+    },
+    {
+      titre: "La retrouver dans les mises de côté",
+      texte:
+        "L’offre rejoint vos mises de côté, avec le site d’où elle vient. Une fois la candidature envoyée, « J’ai candidaté » la range parmi vos candidatures.",
+      image: "mises-de-cote", fichier: "captures/mises-de-cote.webp", grande: "captures/mises-de-cote@2x.webp", mobile: "captures/m-mises-de-cote.webp", mobileGrande: "captures/m-mises-de-cote@2x.webp", mLargeur: 375, mHauteur: 563,
+      largeur: 704,
+      hauteur: 461,
+      alt: "Mes offres mises de côté : Intégratrice web, Studio Aubépine, Lyon, « Repérée sur emplois.exemple.invalid » le 19 décembre 2026, avec le bouton « J’ai candidaté ».",
+    },
+  ] as const;
+
+  const ENTREPRISES = [
+    {
+      titre: "Voir les entreprises qui recrutent probablement",
+      texte:
+        "Elles sont classées d’après leurs embauches passées, les plus probables d’abord. Chaque carte donne le secteur, l’effectif, la commune et la liste qui l’apporte.",
+      image: "entreprises-vue", fichier: "captures/entreprises-vue.webp", grande: "captures/entreprises-vue@2x.webp", mobile: "captures/m-entreprises-vue.webp", mobileGrande: "captures/m-entreprises-vue@2x.webp", mLargeur: 375, mHauteur: 654,
+      largeur: 704,
+      hauteur: 695,
+      alt: "La page « Entreprises à potentiel d’embauche » : poste visé Développeur / Développeuse web, zone Lyon + 30 km, puis des entreprises fictives classées, comme Atelier Girouette fictif, de 20 à 49 salariés à Lyon, chacune avec « Préparer une candidature » et sa liste d’origine.",
+    },
+    {
+      titre: "Préparer une candidature spontanée",
+      texte:
+        "« Préparer une candidature » crée la candidature et un brouillon de mail à retoucher. Le mail part de votre messagerie : MonAïo n’envoie rien.",
+      image: "candidature-preparee", fichier: "captures/candidature-preparee.webp", grande: "captures/candidature-preparee@2x.webp", mobile: "captures/m-candidature-preparee.webp", mobileGrande: "captures/m-candidature-preparee@2x.webp", mLargeur: 375, mHauteur: 809,
+      largeur: 699,
+      hauteur: 756,
+      alt: "Une candidature spontanée préparée chez Pixels du Belvédère fictif, état Préparée : le brouillon de mail, avec un destinataire facultatif, l’objet « Candidature spontanée : Développeur web » et un message, et le bouton « Enregistrer le brouillon ».",
+    },
+  ] as const;
+
+  // Les limites sont celles de l’Accueil : un seul texte.
+  const manque = (debut: string): string | undefined => ETAPES.find((e) => e.nom.startsWith(debut))?.manque;
+
   const PARCOURS = [
     {
       titre: "Suivre ses candidatures",
       intro: "Celles faites sur un site, par une relation ou en personne tiennent dans le même suivi.",
       gestes: SUIVI,
+      manque: undefined,
     },
     {
       titre: "Adapter son CV à une candidature",
       intro: "Vous saisissez votre CV une fois, puis vous l’adaptez pour chaque candidature préparée.",
       gestes: CV,
+      manque: undefined,
+    },
+    {
+      titre: "Trier les offres et voir pourquoi",
+      intro: "MonAïo réunit les offres de ses sources, les trie pour votre profil et donne ses raisons, sans les noter.",
+      gestes: OFFRES,
+      manque: manque("Trier les offres"),
+    },
+    {
+      titre: "Garder une offre vue ailleurs",
+      intro: "Une offre trouvée sur un autre site se garde avec votre suivi.",
+      gestes: AILLEURS,
+      manque: undefined,
+    },
+    {
+      titre: "Repérer les entreprises où candidater",
+      intro: "Pour une candidature spontanée, MonAïo présente les entreprises qui recrutent probablement sur vos postes visés.",
+      gestes: ENTREPRISES,
+      manque: manque("Repérer les entreprises"),
     },
   ] as const;
 </script>
@@ -139,14 +226,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <title>Découvrir l’outil&nbsp;: MonAïo</title>
   <meta
     name="description"
-    content="Le suivi des candidatures et le CV adapté de MonAïo, geste par geste, avec des captures sur données fictives."
+    content="Le suivi, le CV adapté, les offres triées, l’offre vue ailleurs et les entreprises où candidater, geste par geste, avec des captures sur données fictives."
   />
 </svelte:head>
 
 <article class="mx-auto w-full max-w-[76rem] py-8">
   <h1 class="text-[clamp(2rem,4vw,3rem)] leading-tight">Découvrir l’outil</h1>
   <p class="mt-4 max-w-3xl text-lg text-soft">
-    Le suivi des candidatures, puis le CV adapté à chacune, geste par geste. Les captures viennent
+    Le suivi des candidatures, le CV adapté, les offres, l’offre vue ailleurs et les entreprises où candidater, geste par geste. Les captures viennent
     d’une instance locale. Les postes, les entreprises et les notes sont fictifs.
   </p>
 
@@ -191,6 +278,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           </li>
         {/each}
       </ol>
+      {#if parcours.manque}
+        <p class="mt-10 max-w-2xl text-soft">
+          <b class="text-surface">Ce qui manque.</b> {parcours.manque}
+        </p>
+      {/if}
     </section>
   {/each}
 
