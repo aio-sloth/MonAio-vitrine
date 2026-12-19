@@ -130,6 +130,66 @@ test.describe("sans JavaScript, la saynète se lit à son état final", () => {
   });
 });
 
+// Les quatre autres saynètes : l'état final qu'on doit pouvoir lire, et ce
+// qu'elles ne doivent jamais montrer (un geste que les essais #706 n'ont pas vu).
+const AUTRES = [
+  { etape: "Adapter son CV", final: ["Version envoyée, gardée", "Le CV de départ n’a pas changé."], jamais: /offre|annonce/i },
+  { etape: "Trier les offres", final: ["3 des 4 compétences demandées", "1 an d’expérience demandé"], jamais: /note\b|score|%/i },
+  { etape: "Ajouter une offre vue ailleurs", final: ["Intégratrice web, Studio Aubépine", "Saisie à la main"], jamais: /texte de l’offre/i },
+  { etape: "Repérer les entreprises", final: ["Atelier Girouette", "Pixels du Belvédère"], jamais: /offre|recrute/i },
+];
+
+for (const { etape, final, jamais } of AUTRES) {
+  test.describe(`la saynète « ${etape} »`, () => {
+    test.beforeEach(async ({ page }) => pret(page));
+
+    test("se joue après le zoom, se dit fictive, finit lisible", async ({ page }) => {
+      await ligne(page, etape).scrollIntoViewIfNeeded();
+      await ligne(page, etape).click();
+      await expect(fiche(page)).toBeVisible();
+      expect(await etats(page)).not.toContain("running");
+      await expect(fiche(page)).toHaveAttribute("data-ouverte", "");
+      expect(await etats(page)).toContain("running");
+      await expect(fiche(page)).toContainText("Exemple fictif");
+      await finies(page);
+      for (const texte of final) await expect(fiche(page).locator("[data-plateau]").getByText(texte)).toBeVisible();
+      expect(await fiche(page).locator("[data-plateau]").innerText()).not.toMatch(jamais);
+    });
+
+    test("se met en pause, reprend et se rejoue", async ({ page }) => {
+      await ouvrir(page, etape);
+      await fiche(page).getByRole("button", { name: "Pause" }).click();
+      expect(await etats(page)).not.toContain("running");
+      await fiche(page).getByRole("button", { name: "Reprendre" }).click();
+      await finies(page);
+      await fiche(page).getByRole("button", { name: "Rejouer" }).click();
+      expect(await etats(page)).toContain("running");
+    });
+
+    test("animations réduites : fixe, sans commandes", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await ouvrir(page, etape);
+      expect(await etats(page)).toEqual([]);
+      for (const texte of final) await expect(fiche(page).locator("[data-plateau]").getByText(texte)).toBeVisible();
+      await expect(fiche(page).getByRole("button", { name: "Pause" })).toBeHidden();
+    });
+  });
+}
+
+test.describe("sans JavaScript, les quatre autres saynètes se lisent à leur état final", () => {
+  test.use({ javaScriptEnabled: false });
+  test("dans la page, fixes", async ({ page }) => {
+    await page.goto("/");
+    for (const { final } of AUTRES) {
+      for (const texte of final) {
+        const e = page.locator("[data-plateau]").getByText(texte).first();
+        await expect(e).toBeAttached();
+        expect(await e.evaluate((n) => n.getAnimations({ subtree: true }).length)).toBe(0);
+      }
+    }
+  });
+});
+
 test.describe("Aïo en chantier", () => {
   test.beforeEach(async ({ page }) => pret(page));
 
