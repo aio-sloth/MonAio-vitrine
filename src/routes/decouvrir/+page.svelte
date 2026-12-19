@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     {
       titre: "Ajouter une candidature faite ailleurs",
       texte:
-        "Une candidature envoyée par une relation, à un salon, sur le site d’une entreprise ou en spontanée s’ajoute à la main : le poste, l’entreprise, la façon dont vous avez candidaté, où elle en est et sa date d’envoi.",
+        "Une candidature envoyée par une relation, à un salon, sur le site d’une entreprise ou en spontanée s’ajoute à la main, avec le poste, l’entreprise, la façon dont vous avez candidaté, son état et sa date d’envoi.",
       image: "saisie", fichier: "captures/saisie.webp", grande: "captures/saisie@2x.webp",
       largeur: 480,
       hauteur: 606,
@@ -41,7 +41,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     {
       titre: "Dater un entretien, garder ses notes",
       texte:
-        "Un entretien prend une date et une heure. Les notes ne sont visibles que de vous. Une note ne se modifie pas : pour corriger, on en ajoute une autre.",
+        "Un entretien prend une date et une heure. Les notes ne sont visibles que de vous. Une note ne se modifie pas, on en ajoute une autre pour corriger.",
       image: "entretien", fichier: "captures/entretien.webp", grande: "captures/entretien@2x.webp",
       largeur: 700,
       hauteur: 638,
@@ -70,7 +70,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     {
       titre: "Saisir son CV une fois",
       texte:
-        "Mon CV réunit votre parcours complet : identité, expériences avec leurs points marquants, formation, compétences. Chaque CV en est tiré.",
+        "Mon CV réunit votre identité, vos expériences et leurs points marquants, votre formation et vos compétences. Chaque CV en est tiré.",
       image: "cv-mon-cv", fichier: "captures/cv-mon-cv.webp", grande: "captures/cv-mon-cv@2x.webp",
       largeur: 700,
       hauteur: 815,
@@ -113,7 +113,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     {
       titre: "Relire ce qui a changé",
       texte:
-        "Le CV envoyé se compare à Mon CV d’aujourd’hui : titre, résumé, expériences masquées. Chaque écart propose de le reprendre dans Mon CV.",
+        "Le CV envoyé se compare à Mon CV d’aujourd’hui, sur le titre, le résumé et les expériences masquées. Chaque écart propose de le reprendre dans Mon CV.",
       image: "cv-ecarts", fichier: "captures/cv-ecarts.webp", grande: "captures/cv-ecarts@2x.webp",
       largeur: 700,
       hauteur: 552,
@@ -143,11 +143,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   />
 </svelte:head>
 
-<article class="max-w-6xl py-8">
+<article class="mx-auto max-w-[76rem] py-8">
   <h1 class="text-[clamp(2rem,4vw,3rem)] leading-tight">Découvrir l’outil</h1>
   <p class="mt-4 max-w-3xl text-lg text-soft">
-    MonAïo geste par geste : le suivi des candidatures, puis le CV adapté à chacune. Les captures viennent d’une instance
-    locale&nbsp;: les postes, les entreprises et les notes sont fictifs.
+    Le suivi des candidatures, puis le CV adapté à chacune, geste par geste. Les captures viennent
+    d’une instance locale. Les postes, les entreprises et les notes sont fictifs.
   </p>
 
   {#each PARCOURS as parcours (parcours.titre)}
@@ -156,7 +156,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <p class="mt-3 max-w-2xl text-soft">{parcours.intro}</p>
       <ol class="mt-10 flex flex-col gap-16 [counter-reset:geste]">
         {#each parcours.gestes as geste (geste.image)}
-          <li class="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12">
+          <li class="grid gap-5 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-14">
             <div>
               <h3
                 class="text-xl leading-snug font-bold tracking-normal before:mb-3 before:grid before:size-9 before:place-items-center before:rounded-full before:bg-white/10 before:text-base before:font-bold before:[counter-increment:geste] before:content-[counter(geste)]"
