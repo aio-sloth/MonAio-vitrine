@@ -25,6 +25,8 @@ const ONGLETS = [
 // dense reçoit les versions @2x, environ deux fois plus lourdes (#743).
 const BUDGET_PAGE = 150_000;
 const BUDGET_DECOUVRIR = 280_000;
+// Sur écran dense (2x), les captures @2x pèsent environ le double.
+const BUDGET_DECOUVRIR_DENSE = 520_000;
 
 // Le point le plus clair du fond Halo, le moins favorable au texte.
 const HALO = "#3a1730";
@@ -706,6 +708,28 @@ test.describe("Découvrir l’outil", () => {
     expect(total).toBeLessThanOrEqual(BUDGET_DECOUVRIR);
     await contexte.close();
   });
+
+  for (const [nom, viewport] of [
+    ["bureau", { width: 1280, height: 800 }],
+    ["téléphone", { width: 390, height: 844 }],
+  ] as const) {
+    test(`pèse au plus ${BUDGET_DECOUVRIR_DENSE / 1000} Ko sur un écran dense (${nom})`, async ({ browser, baseURL }) => {
+      const contexte = await browser.newContext({ baseURL, viewport, deviceScaleFactor: 2 });
+      const page = await contexte.newPage();
+      const reponses: Promise<number>[] = [];
+      page.on("requestfinished", (requete) => {
+        reponses.push(requete.sizes().then((t) => t.responseBodySize + t.responseHeadersSize));
+      });
+      await page.route("**/scene/scene-*.js", (route) => route.abort());
+      await page.goto("/decouvrir/", { waitUntil: "networkidle" });
+      await toutDefiler(page);
+      const total = (await Promise.all(reponses)).reduce((somme, o) => somme + o, 0);
+      test.info().annotations.push({ type: "poids", description: `${total} octets` });
+      console.log(`écran dense, ${nom} : ${total} octets transférés`);
+      expect(total).toBeLessThanOrEqual(BUDGET_DECOUVRIR_DENSE);
+      await contexte.close();
+    });
+  }
 
   test("sert la version 2x des captures du téléphone sur un écran dense", async ({ browser, baseURL }) => {
     const contexte = await browser.newContext({
