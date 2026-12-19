@@ -22,13 +22,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     "BPCE",
   ];
 
-  const lien = "text-surface underline underline-offset-4";
+  const lien = "-my-[11px] inline-block py-[11px] text-surface underline underline-offset-4";
 </script>
 
 <Section id="acces" titre="L’accès">
   <p class="text-surface">
-    MonAïo est en développement. L’accès passera par une structure qui vous accompagne, ou par votre
-    propre installation. Ce site n’a pas d’inscription.
+    L’accès passera par une structure qui vous accompagne, ou par votre propre installation. Ce site n’a pas d’inscription.
   </p>
   <p>
     Gratuit pour les personnes qui cherchent un emploi. Logiciel libre, sans version payante
@@ -41,8 +40,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <li>
       Les données du candidat ne sont pas vendues, ses données personnelles ne quittent pas
       l’instance, et la structure ne verra que le statut de recherche qu’elle tiendra et ce que le
-      candidat lui adressera. L’instance est l’installation de MonAïo qui héberge son compte. Le
-      statut de recherche est en cours.
+      candidat lui adressera. L’instance est l’installation de MonAïo qui héberge son compte. Ce
+      partage du statut n’est pas encore en place.
     </li>
     <li>Un logiciel libre, qu’on pourra héberger, vérifier et quitter.</li>
     <li>Un tri qui donne ses raisons et ne note personne.</li>

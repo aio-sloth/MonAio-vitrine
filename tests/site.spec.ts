@@ -33,7 +33,7 @@ const premierEcran = (page: Page) => [
   page.getByText(
     "Un logiciel libre pour suivre ses candidatures, adapter son CV et trier les offres. Les données du candidat ne sont pas vendues.",
   ),
-  page.getByText("En développement. Logiciel libre indépendant."),
+  page.getByText("Logiciel libre indépendant.", { exact: true }),
   page.getByText("Le code n’est pas encore public."),
   page.getByRole("link", { name: "Parler de vos besoins" }).first(),
   page.getByText("contact@monaio.fr", { exact: true }).first(),
@@ -346,7 +346,7 @@ test.describe("l’Accueil en texte, sans JavaScript", () => {
   test("dit comment on accèdera à MonAïo et ce qu’il coûte", async ({ page }) => {
     const acces = region(page, "L’accès");
     await expect(acces).toContainText(
-      "MonAïo est en développement. L’accès passera par une structure qui vous accompagne, ou par votre propre installation.",
+      "L’accès passera par une structure qui vous accompagne, ou par votre propre installation.",
     );
     await expect(acces).toContainText(
       "Gratuit pour les personnes qui cherchent un emploi. Logiciel libre, sans version payante réservée.",
@@ -361,7 +361,7 @@ test.describe("l’Accueil en texte, sans JavaScript", () => {
     expect(donnees).toContain(
       "Les données du candidat ne sont pas vendues, ses données personnelles ne quittent pas l’instance, et la structure ne verra que le statut de recherche qu’elle tiendra et ce que le candidat lui adressera.",
     );
-    expect(donnees).toContain("Le statut de recherche est en cours.");
+    expect(donnees).toContain("Ce partage du statut n’est pas encore en place.");
     await expect(principes).toContainText("Le serveur ne scrape jamais");
     await expect(principes).toContainText("sans open core");
     await expect(
@@ -550,4 +550,26 @@ test("aucun lien interne ni fichier n’est cassé", async ({ page, baseURL }) =
   }
   expect(casses).toEqual([]);
   expect(vues.size).toBeGreaterThanOrEqual(PAGES.length);
+});
+
+test.describe("les petits défauts de l’Accueil (#770)", () => {
+  test.use({ viewport: { width: 360, height: 640 }, javaScriptEnabled: false });
+
+  test("les liens du bas de page se touchent du doigt", async ({ page }) => {
+    await page.goto("/");
+    const liens = [
+      page.getByRole("link", { name: "contact@monaio.fr" }).last(),
+      page.getByRole("link", { name: "voir les licences" }),
+    ];
+    for (const lien of liens) {
+      const boite = await lien.boundingBox();
+      expect(boite?.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  test("dit « en développement » deux fois au plus", async ({ page }) => {
+    await page.goto("/");
+    const texte = await page.locator("body").innerText();
+    expect((texte.match(/En développement|en cours de développement/g) ?? []).length).toBeLessThanOrEqual(2);
+  });
 });

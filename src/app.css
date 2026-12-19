@@ -214,7 +214,7 @@
 
   .mention-scene {
     top: 0.5rem;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     color: var(--color-soft);
     opacity: 0;
   }
@@ -295,7 +295,7 @@
 
     .repere-scene {
       right: 1.25rem;
-      font-size: 0.75rem;
+      font-size: 0.875rem;
     }
   }
 }
@@ -659,7 +659,7 @@ html:has(dialog[open]) :is(header, main > :not(dialog), #contact, #acces, #princ
     align-items: center;
     gap: 0.6rem;
     margin-top: 0.5rem;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     color: var(--color-soft);
   }
 

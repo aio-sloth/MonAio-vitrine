@@ -53,7 +53,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     </p>
     <Contacter />
     <p class="text-sm text-soft">
-      <span class="block">En développement. Logiciel libre indépendant.</span>
+      <span class="block">Logiciel libre indépendant.</span>
       <span class="block">Le code n’est pas encore public.</span>
     </p>
   </div>
