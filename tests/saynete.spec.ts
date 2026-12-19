@@ -57,15 +57,58 @@ const finies = (page: Page) =>
     ).then(() => true),
   );
 
+/**
+ * Avant le clic : note, à chaque image, l'état des animations de la figure
+ * tant que la fiche n'est pas ouverte. Un contrôle après coup serait une course
+ * avec la fin du zoom.
+ */
+const surveillerLeZoom = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as unknown as { zoom: string[] };
+    w.zoom = [];
+    const tour = () => {
+      const d = document.querySelector("dialog");
+      if (d?.hasAttribute("data-ouverte")) return;
+      const f = d?.open ? d.querySelector("figure") : null;
+      if (f) for (const a of f.getAnimations({ subtree: true })) w.zoom.push(a.playState);
+      requestAnimationFrame(tour);
+    };
+    tour();
+  });
+
+/** Les états relevés pendant le zoom : il doit y en avoir, et aucun ne court. */
+async function rienNeCourtPendantLeZoom(page: Page) {
+  await expect(fiche(page)).toHaveAttribute("data-ouverte", "");
+  const zoom = await page.evaluate(() => (window as unknown as { zoom: string[] }).zoom);
+  expect(zoom.length, "la figure a été observée pendant le zoom").toBeGreaterThan(0);
+  expect(zoom).not.toContain("running");
+}
+
+/** Le texte se voit, et aucun cadre qui rogne (overflow) ne le coupe. */
+async function lisible(page: Page, texte: string) {
+  const cible = fiche(page).locator("figure").getByText(texte);
+  await expect(cible).toBeVisible();
+  const rogne = await cible.evaluate((e) => {
+    const b = e.getBoundingClientRect();
+    for (let a = e.parentElement; a; a = a.parentElement) {
+      if (getComputedStyle(a).overflow === "visible") continue;
+      const c = a.getBoundingClientRect();
+      if (b.left < c.left - 1 || b.right > c.right + 1 || b.top < c.top - 1 || b.bottom > c.bottom + 1) return true;
+    }
+    return false;
+  });
+  expect(rogne, `« ${texte} » est rogné`).toBe(false);
+}
+
 test.describe("la saynète du suivi", () => {
   test.beforeEach(async ({ page }) => pret(page));
 
   test("ne bouge qu’une fois la fiche ouverte", async ({ page }) => {
+    await surveillerLeZoom(page);
     await ligne(page, "Suivre ses candidatures").click();
     await expect(fiche(page)).toBeVisible();
     // Pendant le zoom, rien de la saynète ne court.
-    expect(await etats(page)).not.toContain("running");
-    await expect(fiche(page)).toHaveAttribute("data-ouverte", "");
+    await rienNeCourtPendantLeZoom(page);
     expect(await etats(page)).toContain("running");
   });
 
@@ -135,7 +178,7 @@ test.describe("sans JavaScript, la saynète se lit à son état final", () => {
 const AUTRES = [
   { etape: "Adapter son CV", final: ["Version envoyée, gardée", "Le CV de départ n’a pas changé."], jamais: /offre|annonce/i },
   { etape: "Trier les offres", final: ["3 des 4 compétences demandées", "1 an d’expérience demandé"], jamais: /note\b|score|%/i },
-  { etape: "Ajouter une offre vue ailleurs", final: ["Intégratrice web, Studio Aubépine", "Saisie à la main"], jamais: /texte de l’offre/i },
+  { etape: "Ajouter une offre vue ailleurs", final: ["Intégratrice web, Studio Aubépine", "Saisie à la main"], jamais: /description|texte|annonce/i },
   { etape: "Repérer les entreprises", final: ["Atelier Girouette", "Pixels du Belvédère"], jamais: /offre|recrute/i },
 ];
 
@@ -145,15 +188,15 @@ for (const { etape, final, jamais } of AUTRES) {
 
     test("se joue après le zoom, se dit fictive, finit lisible", async ({ page }) => {
       await ligne(page, etape).scrollIntoViewIfNeeded();
+      await surveillerLeZoom(page);
       await ligne(page, etape).click();
       await expect(fiche(page)).toBeVisible();
-      expect(await etats(page)).not.toContain("running");
-      await expect(fiche(page)).toHaveAttribute("data-ouverte", "");
+      await rienNeCourtPendantLeZoom(page);
       expect(await etats(page)).toContain("running");
       await expect(fiche(page)).toContainText("Exemple fictif");
       await finies(page);
-      for (const texte of final) await expect(fiche(page).locator("[data-plateau]").getByText(texte)).toBeVisible();
-      expect(await fiche(page).locator("[data-plateau]").innerText()).not.toMatch(jamais);
+      for (const texte of final) await lisible(page, texte);
+      expect(await fiche(page).locator("figure").innerText()).not.toMatch(jamais);
     });
 
     test("se met en pause, reprend et se rejoue", async ({ page }) => {
@@ -182,7 +225,7 @@ for (const { etape, final, jamais } of AUTRES) {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await ouvrir(page, etape);
       expect(await etats(page)).toEqual([]);
-      for (const texte of final) await expect(fiche(page).locator("[data-plateau]").getByText(texte)).toBeVisible();
+      for (const texte of final) await lisible(page, texte);
       await expect(fiche(page).getByRole("button", { name: "Pause" })).toBeHidden();
     });
   });
@@ -194,7 +237,7 @@ test.describe("sans JavaScript, les quatre autres saynètes se lisent à leur é
     await page.goto("/");
     for (const { etape, final } of AUTRES) {
       for (const texte of final) {
-        const e = page.locator("li[data-etape]").filter({ hasText: etape }).locator("[data-plateau]").getByText(texte);
+        const e = page.locator("li[data-etape]").filter({ hasText: etape }).locator("figure").getByText(texte);
         await expect(e).toBeAttached();
         expect(await e.evaluate((n) => n.getAnimations({ subtree: true }).length)).toBe(0);
       }
