@@ -89,14 +89,14 @@ export const ETAPES: Etape[] = [
   },
   {
     nom: "Faire relire son CV par son conseiller", etat: "En cours",
-    situation: "On envoie son CV par e-mail à son conseiller, puis on attend ses remarques, qui arrivent dans un autre fichier.",
+    situation: "On envoie son CV par e-mail à son conseiller, puis on attend ses remarques, parfois dans un autre fichier.",
     fait: "L’envoi et le commentaire ont marché à l’écran, après un rattachement fait hors de l’interface.",
     manque: "Le rattachement n’a pas d’écran, et la copie partagée ne reprend pas encore le CV saisi.",
   },
   {
     nom: "Demander de l’aide à sa structure", etat: "Prévue",
     situation: "Quand une recherche bloque, on écrit à son conseiller par e-mail, ou on attend le prochain rendez-vous.",
-    fait: "Cette étape est prévue : demander de l’aide à sa structure depuis MonAïo.",
+    fait: "Cette étape est prévue : demander de l’aide à son conseiller ou à un autre rôle de la structure, depuis MonAïo.",
     manque: "Rien n’est utilisable.",
   },
   {
