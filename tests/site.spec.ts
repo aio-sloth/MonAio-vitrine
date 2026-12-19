@@ -609,7 +609,7 @@ test.describe("Découvrir l’outil", () => {
     const parcours = await page.getByRole("heading", { level: 2 }).allInnerTexts();
     expect(parcours.slice(0, 2)).toEqual(["Suivre ses candidatures", "Adapter son CV à une candidature"]);
     const titres = await page.getByRole("heading", { level: 3 }).allInnerTexts();
-    expect(titres.map((t) => t.replace(/^\d+\.\s*/, ""))).toEqual(GESTES);
+    expect(titres.map((t) => t.trim())).toEqual(GESTES);
     await contexte.close();
   });
 
@@ -632,7 +632,7 @@ test.describe("Découvrir l’outil", () => {
     await toutDefiler(page);
     const images = await page.getByRole("main").getByRole("img").all();
     for (const image of images) {
-      expect(await image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThanOrEqual(700);
+      expect(await image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThanOrEqual(480);
       const src = new URL((await image.getAttribute("src"))!, page.url());
       expect(src.host).toBe(new URL(baseURL!).host);
     }
@@ -645,25 +645,23 @@ test.describe("Découvrir l’outil", () => {
     await expect(page.getByRole("main")).not.toContainText(/bientôt/i);
   });
 
-  test("ouvre chaque capture en grand, au clavier, sous un nom court", async ({ page, request }) => {
+  test("ne rend aucune capture cliquable", async ({ page }) => {
     await page.goto("/decouvrir/");
-    const liens = await page.getByRole("main").getByRole("link").all();
-    expect(liens).toHaveLength(GESTES.length);
-    const premier = liens[0]!;
-    await premier.focus();
-    await expect(premier).toBeFocused();
-    expect(await premier.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
-    for (const [i, lien] of liens.entries()) {
-      const nom = await lien.getAttribute("aria-label");
-      expect(nom).toBe(`Agrandir la capture\u00a0: ${GESTES[i]}`);
-      const href = (await lien.getAttribute("href"))!;
-      const reponse = await request.get(href);
-      expect(reponse.status()).toBe(200);
-      expect(reponse.headers()["content-type"]).toBe("image/webp");
-      // Le lien ouvre la version 2x de l'image qu'il montre.
-      const srcset = (await lien.getByRole("img").getAttribute("srcset"))!;
-      expect(srcset).toContain(`${href} 2x`);
-    }
+    await expect(page.getByRole("main").getByRole("img")).toHaveCount(GESTES.length);
+    await expect(page.getByRole("main").locator("a img")).toHaveCount(0);
+  });
+
+  test("aligne les captures sur la même colonne, au même bord droit", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/decouvrir/");
+    await toutDefiler(page);
+    const cadres = await page.getByRole("main").locator("figure").all();
+    expect(cadres).toHaveLength(GESTES.length);
+    const boites = await Promise.all(cadres.map((c) => c.boundingBox()));
+    const gauches = new Set(boites.map((b) => Math.round(b!.x)));
+    const droites = new Set(boites.map((b) => Math.round(b!.x + b!.width)));
+    expect(gauches.size).toBe(1);
+    expect(droites.size).toBe(1);
   });
 
   test("sert la version 2x sur un écran dense, plus nette que l’affichage", async ({ browser, baseURL }) => {

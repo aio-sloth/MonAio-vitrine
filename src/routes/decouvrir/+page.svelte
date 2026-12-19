@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       texte:
         "Une candidature envoyée par une relation, à un salon, sur le site d’une entreprise ou en spontanée s’ajoute à la main : le poste, l’entreprise, la façon dont vous avez candidaté, où elle en est et sa date d’envoi.",
       image: "saisie", fichier: "captures/saisie.webp", grande: "captures/saisie@2x.webp",
-      largeur: 700,
+      largeur: 480,
       hauteur: 606,
       alt: "Le formulaire « Ajouter une candidature » rempli : poste Gestionnaire de paie, entreprise Maison Aubrac, état Envoyée, envoyée le 17 décembre 2026.",
     },
@@ -143,30 +143,31 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   />
 </svelte:head>
 
-<article class="max-w-3xl py-8">
+<article class="max-w-6xl py-8">
   <h1 class="text-[clamp(2rem,4vw,3rem)] leading-tight">Découvrir l’outil</h1>
-  <p class="mt-4 max-w-2xl text-lg text-soft">
+  <p class="mt-4 max-w-3xl text-lg text-soft">
     MonAïo geste par geste : le suivi des candidatures, puis le CV adapté à chacune. Les captures viennent d’une instance
     locale&nbsp;: les postes, les entreprises et les notes sont fictifs.
   </p>
 
   {#each PARCOURS as parcours (parcours.titre)}
-    <section class="mt-14">
-      <h2 class="text-3xl">{parcours.titre}</h2>
+    <section class="mt-16">
+      <h2 class="text-[clamp(1.75rem,3vw,2.25rem)] leading-tight">{parcours.titre}</h2>
       <p class="mt-3 max-w-2xl text-soft">{parcours.intro}</p>
-      <ol class="mt-8 flex flex-col gap-14">
-        {#each parcours.gestes as geste, i (geste.image)}
-          <li>
-            <h3 class="text-2xl font-extrabold tracking-tight">
-              <span class="text-soft">{i + 1}.</span>
-              {geste.titre}
-            </h3>
-            <p class="mt-3 max-w-2xl text-soft">{geste.texte}</p>
-            <a
-              href={asset(geste.grande)}
-              aria-label="Agrandir la capture : {geste.titre}"
-              class="mt-5 block w-fit max-w-full rounded-xl focus-visible:outline-offset-4"
-            >
+      <ol class="mt-10 flex flex-col gap-16 [counter-reset:geste]">
+        {#each parcours.gestes as geste (geste.image)}
+          <li class="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12">
+            <div>
+              <h3
+                class="text-xl leading-snug font-bold tracking-normal before:mb-3 before:grid before:size-9 before:place-items-center before:rounded-full before:bg-white/10 before:text-base before:font-bold before:[counter-increment:geste] before:content-[counter(geste)]"
+              >
+                {geste.titre}
+              </h3>
+              <p class="mt-3 text-soft">{geste.texte}</p>
+            </div>
+            <!-- Le fond de la capture : les marges grises des captures s'y fondent,
+                 quelle que soit leur largeur. -->
+            <figure class="max-w-[900px] overflow-hidden rounded-xl bg-[#f5f6f8] ring-1 ring-white/15">
               <img
                 src={asset(geste.fichier)}
                 srcset="{asset(geste.fichier)} 1x, {asset(geste.grande)} 2x"
@@ -175,9 +176,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 height={geste.hauteur}
                 loading="lazy"
                 decoding="async"
-                class="h-auto max-w-full rounded-xl ring-1 ring-white/15"
+                class="mx-auto h-auto max-w-full"
               />
-            </a>
+            </figure>
           </li>
         {/each}
       </ol>
@@ -185,7 +186,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   {/each}
 
   <section class="mt-16">
-    <h2 class="text-3xl">Pas encore dans le parcours</h2>
+    <h2 class="text-[clamp(1.75rem,3vw,2.25rem)] leading-tight">Pas encore dans le parcours</h2>
     <ul class="mt-4 flex max-w-2xl flex-col gap-3 text-soft">
       <li>
         <b class="text-surface">Prévue.</b> L’entretien dans la page Calendrier et dans son lien
