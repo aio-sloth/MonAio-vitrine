@@ -29,7 +29,21 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <div class="halo flex min-h-svh flex-col px-5 md:px-[6vw]">
   <header class="relative z-10 flex flex-wrap items-center gap-x-5 py-2 md:py-3">
-    <span class="mr-auto text-2xl font-extrabold tracking-tight">MonAïo</span>
+    <span class="mr-auto inline-flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+      <svg aria-hidden="true" viewBox="-96 -96 192 192" class="size-9">
+        <clipPath id="logo-v"><circle r="76" /></clipPath>
+        <circle r="80" fill="#fde8ef" />
+        <g clip-path="url(#logo-v)" fill="#b8204f">
+          <g transform="translate(-37,-13) rotate(-28)"><rect x="-92" y="-22" width="106" height="44" rx="22" /></g>
+          <g transform="scale(-1,1) translate(-37,-13) rotate(-28)"><rect x="-92" y="-22" width="106" height="44" rx="22" /></g>
+        </g>
+        <circle r="84.5" fill="none" stroke="#d92a63" stroke-width="23" />
+        <g fill="#0f1319"><ellipse cx="-42" cy="-10" rx="7" ry="8.5" /><ellipse cx="42" cy="-10" rx="7" ry="8.5" /></g>
+        <path d="M-13 6 Q0 -2 13 6 Q8 20 0 20 Q-8 20 -13 6Z" fill="#0f1319" />
+        <path d="M-22 32 Q0 46 22 32" fill="none" stroke="#0f1319" stroke-width="5" stroke-linecap="round" />
+      </svg>
+      <span>Mon<span class="text-accent">Aïo</span></span>
+    </span>
     <nav aria-label="Principale" class="flex gap-x-4 min-[26rem]:gap-x-6">
       {#each ONGLETS as onglet (onglet.route)}
         <a
