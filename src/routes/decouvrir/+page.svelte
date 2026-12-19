@@ -8,9 +8,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   import { asset } from "$app/paths";
   import { ETAPES } from "#lib/accueil/etapes.js";
 
-  // Les parcours du suivi, du CV, des offres, de l’offre vue ailleurs et des entreprises, geste par geste. Chaque geste a été fait
-  // à l'écran sur une instance locale (#706). Les captures viennent de cette instance,
-  // avec des données fictives ; aucune ne montre le canal « Annonce ».
+  // Les parcours du suivi, du CV, des offres, de l’offre vue ailleurs et des
+  // entreprises, geste par geste. Chaque geste a été fait à l’écran sur une
+  // instance locale (#706). Les captures viennent de cette instance, avec des
+  // données fictives ; aucune ne montre le canal « Annonce ».
   const SUIVI = [
     {
       titre: "Ajouter une candidature faite ailleurs",
@@ -177,7 +178,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     {
       titre: "Préparer une candidature spontanée",
       texte:
-        "« Préparer une candidature » crée la candidature et un brouillon de mail à retoucher. Le mail part de votre messagerie : MonAïo n’envoie rien.",
+        "« Préparer une candidature » crée la candidature et un brouillon de mail à retoucher. Le mail part de votre messagerie : MonAïo n’envoie rien, et le CV ne se joint pas tout seul.",
       image: "candidature-preparee", fichier: "captures/candidature-preparee.webp", grande: "captures/candidature-preparee@2x.webp", mobile: "captures/m-candidature-preparee.webp", mobileGrande: "captures/m-candidature-preparee@2x.webp", mLargeur: 375, mHauteur: 809,
       largeur: 699,
       hauteur: 756,
@@ -186,7 +187,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   ] as const;
 
   // Les limites sont celles de l’Accueil : un seul texte.
-  const manque = (debut: string): string | undefined => ETAPES.find((e) => e.nom.startsWith(debut))?.manque;
+  const manque = (debut: string): string => {
+    const texte = ETAPES.find((e) => e.nom.startsWith(debut))?.manque;
+    if (!texte) throw new Error(`Aucune limite à reprendre pour l’étape « ${debut} »`);
+    return texte;
+  };
 
   const PARCOURS = [
     {
@@ -203,7 +208,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     },
     {
       titre: "Trier les offres et voir pourquoi",
-      intro: "MonAïo réunit les offres de ses sources, les trie pour votre profil et donne ses raisons, sans les noter.",
+      intro: "MonAïo réunit les offres de ses sources, les trie pour votre profil et donne ses raisons : combien des compétences demandées sont dans votre profil, et l’expérience demandée.",
       gestes: OFFRES,
       manque: manque("Trier les offres"),
     },

@@ -589,7 +589,7 @@ test.describe("les petits défauts de l’Accueil (#770)", () => {
   });
 });
 
-// « Découvrir l’outil » : le parcours du suivi, avec captures (#743).
+// « Découvrir l’outil » : les cinq parcours, avec captures (#743, #746).
 test.describe("Découvrir l’outil", () => {
   const GESTES = [
     "Ajouter une candidature faite ailleurs",
@@ -612,7 +612,7 @@ test.describe("Découvrir l’outil", () => {
     "Préparer une candidature spontanée",
   ];
 
-  test("déroule les gestes du suivi puis du CV dans l’ordre, sans JavaScript", async ({ browser, baseURL }) => {
+  test("déroule les gestes des cinq parcours dans l’ordre, sans JavaScript", async ({ browser, baseURL }) => {
     const contexte = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const page = await contexte.newPage();
     await page.goto("/decouvrir/");
