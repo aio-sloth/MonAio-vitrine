@@ -16,6 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       texte:
         "Une candidature envoyée par une relation, à un salon, sur le site d’une entreprise ou en spontanée s’ajoute à la main, avec le poste, l’entreprise, la façon dont vous avez candidaté, son état et sa date d’envoi.",
       image: "saisie", fichier: "captures/saisie.webp", grande: "captures/saisie@2x.webp",
+      etroite: true,
       largeur: 480,
       hauteur: 606,
       alt: "Le formulaire « Ajouter une candidature » rempli : poste Gestionnaire de paie, entreprise Maison Aubrac, état Envoyée, envoyée le 17 décembre 2026.",
@@ -25,7 +26,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       texte:
         "« Ma recherche » réunit les candidatures, filtrables par état, la plus ancienne en attente d’abord. Une candidature spontanée sans réponse depuis 7 jours passe dans les relances, avec un message à ouvrir.",
       image: "suivi", fichier: "captures/suivi.webp", grande: "captures/suivi@2x.webp",
-      largeur: 900,
+      largeur: 885,
       hauteur: 1000,
       alt: "La page Ma recherche : une relance à faire pour le Cabinet Verdier, un entretien à venir chez Studio Marelle, puis la liste de trois candidatures avec leur état et les filtres Toutes, Envoyée, Relancée et En entretien.",
     },
@@ -51,7 +52,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       titre: "Retrouver l’entretien dans « À faire »",
       texte: "L’entretien s’affiche dans « À faire » à sa date, jusqu’à son heure.",
       image: "a-faire", fichier: "captures/a-faire.webp", grande: "captures/a-faire@2x.webp",
-      largeur: 900,
+      largeur: 885,
       hauteur: 200,
       alt: "La section À faire de Ma recherche : mardi 22 décembre, entretien à 14 h, Intégrateur web, Studio Marelle.",
     },
@@ -143,7 +144,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   />
 </svelte:head>
 
-<article class="mx-auto max-w-[76rem] py-8">
+<article class="mx-auto w-full max-w-[76rem] py-8 2xl:max-w-[102rem]">
   <h1 class="text-[clamp(2rem,4vw,3rem)] leading-tight">Découvrir l’outil</h1>
   <p class="mt-4 max-w-3xl text-lg text-soft">
     Le suivi des candidatures, puis le CV adapté à chacune, geste par geste. Les captures viennent
@@ -156,27 +157,28 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <p class="mt-3 max-w-2xl text-soft">{parcours.intro}</p>
       <ol class="mt-10 flex flex-col gap-16 [counter-reset:geste]">
         {#each parcours.gestes as geste (geste.image)}
-          <li class="grid gap-5 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-14">
+          <li class="grid gap-5 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-14 2xl:grid-cols-[22rem_minmax(0,1fr)]">
             <div>
               <h3
-                class="text-xl leading-snug font-bold tracking-normal before:mb-3 before:grid before:size-9 before:place-items-center before:rounded-full before:bg-white/10 before:text-base before:font-bold before:[counter-increment:geste] before:content-[counter(geste)]"
+                class="text-xl leading-snug font-bold tracking-normal 2xl:text-2xl before:mb-3 before:grid before:size-9 before:place-items-center before:rounded-full before:bg-white/10 before:text-base before:font-bold before:[counter-increment:geste] before:content-[counter(geste)]"
               >
                 {geste.titre}
               </h3>
-              <p class="mt-3 text-soft">{geste.texte}</p>
+              <p class="mt-3 text-soft 2xl:text-lg">{geste.texte}</p>
             </div>
             <!-- Le fond de la capture : les marges grises des captures s'y fondent,
                  quelle que soit leur largeur. -->
-            <figure class="max-w-[900px] overflow-hidden rounded-xl bg-[#f5f6f8] ring-1 ring-white/15">
+            <figure class="max-w-[900px] overflow-hidden 2xl:max-w-[1200px] rounded-xl bg-[#f6f7f9] ring-1 ring-white/15">
               <img
                 src={asset(geste.fichier)}
-                srcset="{asset(geste.fichier)} 1x, {asset(geste.grande)} 2x"
+                srcset="{asset(geste.fichier)} {geste.largeur}w, {asset(geste.grande)} {geste.largeur * 2}w"
+                sizes="(min-width: 1536px) 1200px, {geste.largeur}px"
                 alt={geste.alt}
                 width={geste.largeur}
                 height={geste.hauteur}
                 loading="lazy"
                 decoding="async"
-                class="mx-auto h-auto max-w-full"
+                class={["mx-auto h-auto max-w-full", !("etroite" in geste) && "2xl:w-full"]}
               />
             </figure>
           </li>
