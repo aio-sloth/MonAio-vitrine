@@ -22,6 +22,7 @@ const TYPES = {
   ".svg": "image/svg+xml",
   ".txt": "text/plain; charset=utf-8",
   ".woff2": "font/woff2",
+  ".webp": "image/webp",
 };
 
 /** @param {string} chemin */
@@ -45,7 +46,7 @@ createServer(async (requete, reponse) => {
   let corps = await readFile(chemin);
   /** @type {Record<string, string>} */
   const entetes = { "content-type": type };
-  if (extname(chemin) !== ".woff2") {
+  if (![".woff2", ".webp"].includes(extname(chemin))) {
     corps = gzipSync(corps);
     entetes["content-encoding"] = "gzip";
   }

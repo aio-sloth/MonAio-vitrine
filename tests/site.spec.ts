@@ -20,11 +20,24 @@ const ONGLETS = [
   { nom: "Accueil", chemin: "/", titre: TITRE },
   { nom: "Découvrir l’outil", chemin: "/decouvrir/", titre: "Découvrir l’outil" },
 ];
-// 150 Ko transférés par page, police comprise.
+// 150 Ko transférés par page, police comprise. « Découvrir l’outil » porte
+// ses captures : 300 Ko en tout, une fois toutes chargées (#743).
 const BUDGET_PAGE = 150_000;
+const BUDGET_DECOUVRIR = 300_000;
 
 // Le point le plus clair du fond Halo, le moins favorable au texte.
 const HALO = "#3a1730";
+
+// Les images différées ne partent qu'à l'approche : on parcourt la page.
+const toutDefiler = async (page: Page) => {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 400) {
+      scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 50));
+    }
+  });
+  await page.waitForLoadState("networkidle");
+};
 
 const policeChargee = (page: Page) => page.evaluate(() => document.fonts.ready.then(() => true));
 
@@ -125,11 +138,6 @@ test.describe("les deux onglets", () => {
     }
   });
 
-  test("« Découvrir l’outil » dit son état", async ({ page }) => {
-    await page.goto("/decouvrir/");
-    await expect(page.getByRole("main")).toContainText("Prévue.");
-  });
-
   test("ne proposent plus « Nous écrire » en haut", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("banner").getByText("Nous écrire")).toHaveCount(0);
@@ -189,7 +197,8 @@ for (const { chemin, titre } of PAGES) {
       expect(await context.cookies()).toEqual([]);
     });
 
-    test(`pèse au plus ${BUDGET_PAGE / 1000} Ko transférés, police comprise`, async ({ page }) => {
+    const budget = chemin === "/decouvrir/" ? BUDGET_DECOUVRIR : BUDGET_PAGE;
+    test(`pèse au plus ${budget / 1000} Ko transférés, police comprise`, async ({ page }) => {
       // Le poids d’une page avant la 3D, qui a son propre budget (scene.spec.ts).
       await page.route("**/scene/scene-*.js", (route) => route.abort());
       const reponses: Promise<{ url: string; octets: number }>[] = [];
@@ -203,12 +212,13 @@ for (const { chemin, titre } of PAGES) {
       });
       await page.goto(chemin, { waitUntil: "networkidle" });
       await policeChargee(page);
+      await toutDefiler(page);
       const recu = await Promise.all(reponses);
       expect(recu.some((r) => r.url.endsWith(".woff2")), "la police est comptée").toBe(true);
       const total = recu.reduce((somme, r) => somme + r.octets, 0);
       test.info().annotations.push({ type: "poids", description: `${total} octets` });
       console.log(`${chemin} : ${total} octets transférés`);
-      expect(total).toBeLessThanOrEqual(BUDGET_PAGE);
+      expect(total).toBeLessThanOrEqual(budget);
     });
 
     test("ne défile pas à l’horizontale à 360 px", async ({ page }) => {
@@ -572,5 +582,79 @@ test.describe("les petits défauts de l’Accueil (#770)", () => {
     await page.goto("/");
     const texte = await page.locator("body").innerText();
     expect((texte.match(/En développement|en cours de développement/g) ?? []).length).toBeLessThanOrEqual(2);
+  });
+});
+
+// « Découvrir l’outil » : le parcours du suivi, avec captures (#743).
+test.describe("Découvrir l’outil", () => {
+  const GESTES = [
+    "Ajouter une candidature faite ailleurs",
+    "Tout voir au même endroit",
+    "Changer l’état",
+    "Dater un entretien, garder ses notes",
+    "Retrouver l’entretien dans « À faire »",
+    "Relire l’historique",
+  ];
+
+  test("déroule les gestes du suivi dans l’ordre, sans JavaScript", async ({ browser, baseURL }) => {
+    const contexte = await browser.newContext({ javaScriptEnabled: false, baseURL });
+    const page = await contexte.newPage();
+    await page.goto("/decouvrir/");
+    const titres = await page.getByRole("heading", { level: 2 }).allInnerTexts();
+    expect(titres.slice(0, GESTES.length).map((t) => t.replace(/^\d+\.\s*/, ""))).toEqual(GESTES);
+    await contexte.close();
+  });
+
+  test("donne un texte alternatif à chaque capture, sans l’ancien nom ni le canal « Annonce »", async ({
+    page,
+  }) => {
+    await page.goto("/decouvrir/");
+    const images = await page.getByRole("main").getByRole("img").all();
+    expect(images).toHaveLength(GESTES.length);
+    for (const image of images) {
+      const alt = (await image.getAttribute("alt")) ?? "";
+      expect(alt.length).toBeGreaterThan(30);
+      expect(alt).not.toMatch(/tilio|annonce/i);
+    }
+    await expect(page.getByRole("main")).not.toContainText(/tilio|annonce/i);
+  });
+
+  test("sert chaque capture lisible, depuis le site", async ({ page, baseURL }) => {
+    await page.goto("/decouvrir/");
+    await toutDefiler(page);
+    const images = await page.getByRole("main").getByRole("img").all();
+    for (const image of images) {
+      expect(await image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThanOrEqual(700);
+      const src = new URL((await image.getAttribute("src"))!, page.url());
+      expect(src.host).toBe(new URL(baseURL!).host);
+    }
+  });
+
+  test("dit « Prévue » pour ce qui ne fonctionne pas encore", async ({ page }) => {
+    await page.goto("/decouvrir/");
+    await expect(page.getByRole("heading", { name: "Pas encore dans le parcours" })).toBeVisible();
+    await expect(page.getByRole("main").getByText("Prévue.", { exact: false }).first()).toBeVisible();
+    await expect(page.getByRole("main")).not.toContainText(/bientôt/i);
+  });
+
+  test("ouvre chaque capture en taille réelle, au clavier", async ({ page }) => {
+    await page.goto("/decouvrir/");
+    const liens = page.getByRole("main").getByRole("link");
+    await expect(liens).toHaveCount(GESTES.length);
+    await liens.first().focus();
+    await expect(liens.first()).toBeFocused();
+    const contour = await liens.first().evaluate((el) => getComputedStyle(el).outlineStyle);
+    expect(contour).not.toBe("none");
+  });
+
+  test("garde chaque capture dans la largeur à 360 px", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto("/decouvrir/");
+    await toutDefiler(page);
+    for (const image of await page.getByRole("main").getByRole("img").all()) {
+      const boite = (await image.boundingBox())!;
+      expect(boite.x).toBeGreaterThanOrEqual(0);
+      expect(boite.x + boite.width).toBeLessThanOrEqual(360);
+    }
   });
 });
