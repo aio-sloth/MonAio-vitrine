@@ -158,10 +158,22 @@ for (const { etape, final, jamais } of AUTRES) {
 
     test("se met en pause, reprend et se rejoue", async ({ page }) => {
       await ouvrir(page, etape);
+      // La saynète joue encore quand on la met en pause : la pause a servi.
+      expect(await etats(page)).toContain("running");
       await fiche(page).getByRole("button", { name: "Pause" }).click();
+      const temps = () =>
+        fiche(page).evaluate((d) => d.querySelector("figure")!.getAnimations({ subtree: true }).map((a) => a.currentTime));
+      await page.waitForTimeout(300);
+      const gelees = await temps();
+      await page.waitForTimeout(400);
+      expect(await etats(page)).not.toContain("running");
+      expect(await temps()).toEqual(gelees);
+      await fiche(page).getByText(final[0]).click();
+      await expect(fiche(page).getByRole("button", { name: "Reprendre" })).toBeVisible();
       expect(await etats(page)).not.toContain("running");
       await fiche(page).getByRole("button", { name: "Reprendre" }).click();
       await finies(page);
+      await expect(fiche(page).getByRole("button", { name: "Pause" })).toBeVisible();
       await fiche(page).getByRole("button", { name: "Rejouer" }).click();
       expect(await etats(page)).toContain("running");
     });
@@ -180,9 +192,9 @@ test.describe("sans JavaScript, les quatre autres saynètes se lisent à leur é
   test.use({ javaScriptEnabled: false });
   test("dans la page, fixes", async ({ page }) => {
     await page.goto("/");
-    for (const { final } of AUTRES) {
+    for (const { etape, final } of AUTRES) {
       for (const texte of final) {
-        const e = page.locator("[data-plateau]").getByText(texte).first();
+        const e = page.locator("li[data-etape]").filter({ hasText: etape }).locator("[data-plateau]").getByText(texte);
         await expect(e).toBeAttached();
         expect(await e.evaluate((n) => n.getAnimations({ subtree: true }).length)).toBe(0);
       }
