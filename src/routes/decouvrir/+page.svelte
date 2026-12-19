@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     {
       titre: "Ajouter une candidature faite ailleurs",
       texte:
-        "Une candidature envoyée par une relation, à un salon, sur le site d’une entreprise ou en spontanée s’ajoute à la main, avec le poste, l’entreprise, la façon dont vous avez candidaté, son état et sa date d’envoi.",
+        "Une candidature envoyée par une relation, à un salon, sur le site d’une entreprise ou en spontanée s’ajoute à la main, avec le poste, l’entreprise, son état et sa date d’envoi. Le canal se choisit dans le même formulaire.",
       image: "saisie", fichier: "captures/saisie.webp", grande: "captures/saisie@2x.webp", mobile: "captures/m-saisie.webp", mobileGrande: "captures/m-saisie@2x.webp", mLargeur: 375, mHauteur: 660,
       largeur: 480,
       hauteur: 606,
@@ -74,7 +74,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       image: "cv-mon-cv", fichier: "captures/cv-mon-cv.webp", grande: "captures/cv-mon-cv@2x.webp", mobile: "captures/m-cv-mon-cv.webp", mobileGrande: "captures/m-cv-mon-cv@2x.webp", mLargeur: 375, mHauteur: 800,
       largeur: 700,
       hauteur: 815,
-      alt: "La page Mon CV, section Expériences : l’expérience « Intégrateur web, Agence Horizon » ouverte, avec ses dates, son entreprise et deux points marquants.",
+      alt: "La page Mon CV, section Expériences : l’expérience « Intégrateur web, Agence Horizon » ouverte : poste, entreprise, dates de début et de fin, site de l’entreprise.",
     },
     {
       titre: "Retoucher le titre et le résumé pour une candidature",
@@ -113,7 +113,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     {
       titre: "Relire ce qui a changé",
       texte:
-        "Le CV envoyé se compare à Mon CV d’aujourd’hui, sur le titre, le résumé et les expériences masquées. Chaque écart propose de le reprendre dans Mon CV.",
+        "Le CV envoyé se compare à Mon CV d’aujourd’hui, sur le titre, le résumé et les expériences masquées. Le titre et le résumé peuvent être repris dans Mon CV.",
       image: "cv-ecarts", fichier: "captures/cv-ecarts.webp", grande: "captures/cv-ecarts@2x.webp", mobile: "captures/m-cv-ecarts.webp", mobileGrande: "captures/m-cv-ecarts@2x.webp", mLargeur: 375, mHauteur: 648,
       largeur: 700,
       hauteur: 552,
@@ -154,7 +154,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <section class="mt-16">
       <h2 class="text-[clamp(1.75rem,3vw,2.25rem)] leading-tight">{parcours.titre}</h2>
       <p class="mt-3 max-w-2xl text-soft">{parcours.intro}</p>
-      <ol class="mt-10 flex flex-col gap-16 [counter-reset:geste]">
+      <ol role="list" class="mt-10 flex flex-col gap-16 [counter-reset:geste]">
         {#each parcours.gestes as geste (geste.image)}
           <li class="grid gap-5 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-14">
             <div>
@@ -178,7 +178,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 <img
                   src={asset(geste.fichier)}
                   srcset="{asset(geste.fichier)} {geste.largeur}w, {asset(geste.grande)} {geste.largeur * 2}w"
-                  sizes="{geste.largeur}px"
+                  sizes="(min-width: 1024px) min({geste.largeur}px, calc(100vw - 27rem)), {geste.largeur}px"
                   alt={geste.alt}
                   width={geste.largeur}
                   height={geste.hauteur}

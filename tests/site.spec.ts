@@ -21,7 +21,8 @@ const ONGLETS = [
   { nom: "Découvrir l’outil", chemin: "/decouvrir/", titre: "Découvrir l’outil" },
 ];
 // 150 Ko transférés par page, police comprise. « Découvrir l’outil » porte
-// ses captures : 280 Ko en tout, une fois toutes chargées (#743).
+// ses captures : 280 Ko en tout, une fois toutes chargées, à densité 1. Un écran
+// dense reçoit les versions @2x, environ deux fois plus lourdes (#743).
 const BUDGET_PAGE = 150_000;
 const BUDGET_DECOUVRIR = 280_000;
 
@@ -720,6 +721,31 @@ test.describe("Découvrir l’outil", () => {
     }
     await contexte.close();
   });
+
+  for (const taille of [
+    { width: 1920, height: 1080 },
+    { width: 2560, height: 1440 },
+  ]) {
+    test(`n’agrandit aucune capture à ${taille.width} px, et les aligne`, async ({ page }) => {
+      await page.setViewportSize(taille);
+      await page.goto("/decouvrir/");
+      await toutDefiler(page);
+      const droites = new Set<number>();
+      for (const image of await page.getByRole("main").getByRole("img").all()) {
+        const { naturelle, affichee } = await image.evaluate((el: HTMLImageElement) => ({
+          naturelle: el.naturalWidth,
+          affichee: el.getBoundingClientRect().width,
+        }));
+        // Pas de zoom : jamais plus large que la capture elle-même.
+        expect(affichee).toBeLessThanOrEqual(naturelle + 1);
+      }
+      for (const cadre of await page.getByRole("main").locator("figure").all()) {
+        const boite = (await cadre.boundingBox())!;
+        droites.add(Math.round(boite.x + boite.width));
+      }
+      expect(droites.size).toBe(1);
+    });
+  }
 
   test("garde chaque capture dans la largeur à 360 px", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
