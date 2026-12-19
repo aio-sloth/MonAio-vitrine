@@ -144,7 +144,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   />
 </svelte:head>
 
-<article class="mx-auto w-full max-w-[76rem] py-8 2xl:max-w-[102rem]">
+<article class="mx-auto w-full max-w-[76rem] py-8 min-[2200px]:max-w-[102rem]">
   <h1 class="text-[clamp(2rem,4vw,3rem)] leading-tight">Découvrir l’outil</h1>
   <p class="mt-4 max-w-3xl text-lg text-soft">
     Le suivi des candidatures, puis le CV adapté à chacune, geste par geste. Les captures viennent
@@ -157,28 +157,28 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <p class="mt-3 max-w-2xl text-soft">{parcours.intro}</p>
       <ol class="mt-10 flex flex-col gap-16 [counter-reset:geste]">
         {#each parcours.gestes as geste (geste.image)}
-          <li class="grid gap-5 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-14 2xl:grid-cols-[22rem_minmax(0,1fr)]">
+          <li class="grid gap-5 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-14 min-[2200px]:grid-cols-[22rem_minmax(0,1fr)]">
             <div>
               <h3
-                class="text-xl leading-snug font-bold tracking-normal 2xl:text-2xl before:mb-3 before:grid before:size-9 before:place-items-center before:rounded-full before:bg-white/10 before:text-base before:font-bold before:[counter-increment:geste] before:content-[counter(geste)]"
+                class="text-xl leading-snug font-bold tracking-normal min-[2200px]:text-2xl before:mb-3 before:grid before:size-9 before:place-items-center before:rounded-full before:bg-white/10 before:text-base before:font-bold before:[counter-increment:geste] before:content-[counter(geste)]"
               >
                 {geste.titre}
               </h3>
-              <p class="mt-3 text-soft 2xl:text-lg">{geste.texte}</p>
+              <p class="mt-3 text-soft min-[2200px]:text-lg">{geste.texte}</p>
             </div>
             <!-- Le fond de la capture : les marges grises des captures s'y fondent,
                  quelle que soit leur largeur. -->
-            <figure class="max-w-[900px] overflow-hidden 2xl:max-w-[1200px] rounded-xl bg-[#f6f7f9] ring-1 ring-white/15">
+            <figure class="max-w-[900px] overflow-hidden min-[2200px]:max-w-[1200px] rounded-xl bg-[#f6f7f9] ring-1 ring-white/15">
               <img
                 src={asset(geste.fichier)}
                 srcset="{asset(geste.fichier)} {geste.largeur}w, {asset(geste.grande)} {geste.largeur * 2}w"
-                sizes="(min-width: 1536px) 1200px, {geste.largeur}px"
+                sizes="(min-width: 2200px) 1200px, {geste.largeur}px"
                 alt={geste.alt}
                 width={geste.largeur}
                 height={geste.hauteur}
                 loading="lazy"
                 decoding="async"
-                class={["mx-auto h-auto max-w-full", !("etroite" in geste) && "2xl:w-full"]}
+                class={["mx-auto h-auto max-w-full", !("etroite" in geste) && "min-[2200px]:w-full"]}
               />
             </figure>
           </li>
