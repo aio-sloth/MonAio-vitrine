@@ -88,7 +88,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     id="suivi"
     scene
     titre="Le suivi des candidatures"
-    desordre="Le tableur prend du retard. La date d’un entretien est restée dans un e-mail."
+    desordre="On tient un tableur qui prend du retard. La date d’un entretien reste dans un e-mail."
     legende="quatre candidatures dans le même suivi"
   >
     <p data-moment="rangement">
