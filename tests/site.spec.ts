@@ -682,6 +682,45 @@ test.describe("Découvrir l’outil", () => {
     await contexte.close();
   });
 
+  test("sert les captures du téléphone sous 768 px, au poids du budget", async ({ browser, baseURL }) => {
+    const contexte = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 } });
+    const page = await contexte.newPage();
+    const reponses: Promise<number>[] = [];
+    page.on("requestfinished", (requete) => {
+      reponses.push(requete.sizes().then((t) => t.responseBodySize + t.responseHeadersSize));
+    });
+    await page.route("**/scene/scene-*.js", (route) => route.abort());
+    await page.goto("/decouvrir/", { waitUntil: "networkidle" });
+    await toutDefiler(page);
+    for (const image of await page.getByRole("main").getByRole("img").all()) {
+      const { courant, naturelle, affichee } = await image.evaluate((el: HTMLImageElement) => ({
+        courant: el.currentSrc,
+        naturelle: el.naturalWidth,
+        affichee: el.getBoundingClientRect().width,
+      }));
+      expect(courant).toMatch(/\/m-[a-z-]+\.webp$/);
+      expect(naturelle).toBeGreaterThanOrEqual(affichee);
+    }
+    const total = (await Promise.all(reponses)).reduce((somme, o) => somme + o, 0);
+    expect(total).toBeLessThanOrEqual(BUDGET_DECOUVRIR);
+    await contexte.close();
+  });
+
+  test("sert la version 2x des captures du téléphone sur un écran dense", async ({ browser, baseURL }) => {
+    const contexte = await browser.newContext({
+      baseURL,
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2,
+    });
+    const page = await contexte.newPage();
+    await page.goto("/decouvrir/");
+    await toutDefiler(page);
+    for (const image of await page.getByRole("main").getByRole("img").all()) {
+      expect(await image.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/\/m-[a-z-]+@2x\.webp$/);
+    }
+    await contexte.close();
+  });
+
   test("garde chaque capture dans la largeur à 360 px", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto("/decouvrir/");
