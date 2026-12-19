@@ -357,3 +357,31 @@ test.describe("au toucher", () => {
     }
   });
 });
+
+for (const taille of [
+  { width: 1280, height: 800 },
+  { width: 360, height: 640 },
+]) {
+  test(`avec la 3D, la page s’arrête au pied de page à ${taille.width} px`, async ({ page }) => {
+    await page.setViewportSize(taille);
+    await forcer(page);
+    const bas = await page.evaluate(async () => {
+      scrollTo(0, document.documentElement.scrollHeight);
+      await new Promise((fin) => setTimeout(fin, 300));
+      const pied = document.querySelector("footer")!.getBoundingClientRect();
+      return { document: document.documentElement.scrollHeight, pied: pied.bottom + scrollY };
+    });
+    expect(bas.document - bas.pied).toBeLessThanOrEqual(2);
+  });
+}
+
+test("en mouvement réduit, la page garde sa hauteur", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/", { waitUntil: "networkidle" });
+  const bas = await page.evaluate(() => ({
+    document: document.documentElement.scrollHeight,
+    pied: document.querySelector("footer")!.getBoundingClientRect().bottom + scrollY,
+  }));
+  expect(bas.document - bas.pied).toBeLessThanOrEqual(2);
+});

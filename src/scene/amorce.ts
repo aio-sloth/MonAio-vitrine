@@ -108,10 +108,13 @@ async function lancer() {
   racine.classList.add("avec-scene");
   if (plusBas && suite) scrollBy({ top: suite.getBoundingClientRect().top - avant, behavior: "instant" });
   relayer();
+  // Les arrêts ne servent qu'au toucher : sans la règle CSS qui les sort du
+  // flux, ils allongeraient la page sous le pied de page.
+  const tactile = matchMedia("(pointer: coarse)").matches;
   const creerArret = () => {
     const arret = document.createElement("div");
     arret.className = "arret-couronne";
-    document.body.append(arret);
+    if (tactile) document.body.append(arret);
     return arret;
   };
   const libreAvant = creerArret();
@@ -161,7 +164,7 @@ async function lancer() {
     scrollTo({ top: but, behavior: "smooth" });
   };
   const tenir = () => racine.classList.toggle("dans-couronne", dedans() && !agrandie());
-  if (matchMedia("(pointer: coarse)").matches) {
+  if (tactile) {
     addEventListener("touchstart", surAppui, { passive: true });
     addEventListener("touchend", surLever, { passive: true });
     addEventListener("scroll", tenir, { passive: true });
