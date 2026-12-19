@@ -21,9 +21,9 @@ const ONGLETS = [
   { nom: "Découvrir l’outil", chemin: "/decouvrir/", titre: "Découvrir l’outil" },
 ];
 // 150 Ko transférés par page, police comprise. « Découvrir l’outil » porte
-// ses captures : 350 Ko en tout, une fois toutes chargées (#743).
+// ses captures : 280 Ko en tout, une fois toutes chargées (#743).
 const BUDGET_PAGE = 150_000;
-const BUDGET_DECOUVRIR = 350_000;
+const BUDGET_DECOUVRIR = 280_000;
 
 // Le point le plus clair du fond Halo, le moins favorable au texte.
 const HALO = "#3a1730";
@@ -592,7 +592,7 @@ test.describe("Découvrir l’outil", () => {
     "Tout voir au même endroit",
     "Changer l’état",
     "Dater un entretien, garder ses notes",
-    "Retrouver l’entretien dans « À faire »",
+    "Retrouver l’entretien dans «\u00a0À faire\u00a0»",
     "Relire l’historique",
     "Saisir son CV une fois",
     "Retoucher le titre et le résumé pour une candidature",
@@ -641,18 +641,47 @@ test.describe("Découvrir l’outil", () => {
   test("dit « Prévue » pour ce qui ne fonctionne pas encore", async ({ page }) => {
     await page.goto("/decouvrir/");
     await expect(page.getByRole("heading", { name: "Pas encore dans le parcours" })).toBeVisible();
-    await expect(page.getByRole("main").getByText("Prévue.", { exact: false }).first()).toBeVisible();
+    await expect(page.getByRole("main").getByText("Prévue.", { exact: false })).toHaveCount(3);
     await expect(page.getByRole("main")).not.toContainText(/bientôt/i);
   });
 
-  test("ouvre chaque capture en taille réelle, au clavier", async ({ page }) => {
+  test("ouvre chaque capture en grand, au clavier, sous un nom court", async ({ page, request }) => {
     await page.goto("/decouvrir/");
-    const liens = page.getByRole("main").getByRole("link");
-    await expect(liens).toHaveCount(GESTES.length);
-    await liens.first().focus();
-    await expect(liens.first()).toBeFocused();
-    const contour = await liens.first().evaluate((el) => getComputedStyle(el).outlineStyle);
-    expect(contour).not.toBe("none");
+    const liens = await page.getByRole("main").getByRole("link").all();
+    expect(liens).toHaveLength(GESTES.length);
+    const premier = liens[0]!;
+    await premier.focus();
+    await expect(premier).toBeFocused();
+    expect(await premier.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
+    for (const [i, lien] of liens.entries()) {
+      const nom = await lien.getAttribute("aria-label");
+      expect(nom).toBe(`Agrandir la capture\u00a0: ${GESTES[i]}`);
+      const href = (await lien.getAttribute("href"))!;
+      const reponse = await request.get(href);
+      expect(reponse.status()).toBe(200);
+      expect(reponse.headers()["content-type"]).toBe("image/webp");
+      // Le lien ouvre la version 2x de l'image qu'il montre.
+      const srcset = (await lien.getByRole("img").getAttribute("srcset"))!;
+      expect(srcset).toContain(`${href} 2x`);
+    }
+  });
+
+  test("sert la version 2x sur un écran dense, plus nette que l’affichage", async ({ browser, baseURL }) => {
+    const contexte = await browser.newContext({ baseURL, deviceScaleFactor: 2 });
+    const page = await contexte.newPage();
+    await page.goto("/decouvrir/");
+    await toutDefiler(page);
+    for (const image of await page.getByRole("main").getByRole("img").all()) {
+      const { courant, naturelle, affichee } = await image.evaluate((el: HTMLImageElement) => ({
+        courant: el.currentSrc,
+        naturelle: el.naturalWidth,
+        affichee: el.getBoundingClientRect().width,
+      }));
+      expect(courant).toContain("@2x.webp");
+      // Chrome rend la largeur naturelle divisée par la densité du srcset.
+      expect(naturelle).toBeGreaterThanOrEqual(affichee - 1);
+    }
+    await contexte.close();
   });
 
   test("garde chaque capture dans la largeur à 360 px", async ({ page }) => {

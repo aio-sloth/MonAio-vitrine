@@ -21,7 +21,7 @@ npx playwright install chromium   # une fois
 npm run dev                       # http://localhost:5173
 npm run check                     # types
 npm test                          # construit le site, puis le teste
-npm run build && npm run servir   # le site construit : http://localhost:4173
+npm run build && npm run servir   # le site construit : http://localhost:4173 (les tests lisent MONAIO_TEST_PORT)
 ```
 
 Les tests observent le site construit tel qu'un visiteur le reçoit.

@@ -4,7 +4,7 @@
 
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = Number(process.env.PORT ?? 4173);
+const PORT = Number(process.env.MONAIO_TEST_PORT ?? 4173);
 
 // La couture des tests : le site construit, servi en local.
 export default defineConfig({
