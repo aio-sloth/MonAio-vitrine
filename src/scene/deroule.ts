@@ -42,7 +42,7 @@ export const CHUTES = [ecrans(0.5), ecrans(1), ecrans(1.5)] as const;
 export const TEXTES = {
   accueil: de(0, 0.9),
   dispersion: de(0.9, 2.06),
-  rangement: [TOUR[1], ecrans(5.3)],
+  rangement: [TOUR[1], ecrans(5.34)],
   suivi: de(5.34, 5.9),
 } as const satisfies Record<string, Intervalle>;
 

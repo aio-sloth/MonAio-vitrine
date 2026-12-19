@@ -172,12 +172,26 @@ async function lancer() {
   // La barre d'adresse change la hauteur sans rien à remesurer ; seule une
   // largeur nouvelle, le téléphone tourné, refait les mesures.
   let largeur = innerWidth;
+  // Un texte à plusieurs moments est centré sur sa hauteur la plus grande : il
+  // ne se recentre pas quand un paragraphe en remplace un autre.
+  function figer() {
+    for (const texte of textes) {
+      const siens = [...texte.querySelectorAll<HTMLElement>("[data-moment]")];
+      if (!siens.length) continue;
+      const caches = siens.filter((m) => m.hasAttribute("data-cache"));
+      for (const m of caches) m.removeAttribute("data-cache");
+      texte.style.setProperty("--haut-max", `${texte.getBoundingClientRect().height}px`);
+      for (const m of caches) m.setAttribute("data-cache", "");
+    }
+  }
+
   const surTaille = () => {
     if (innerWidth !== largeur) {
       largeur = innerWidth;
       marge = undefined;
       placerPlages();
     }
+    figer();
     relayer();
   };
 
@@ -197,6 +211,7 @@ async function lancer() {
     piste.style.removeProperty("height");
     racine.style.removeProperty("--sortie");
     for (const element of [...textes, ...moments]) {
+      element.style.removeProperty("--haut-max");
       element.removeAttribute("data-visible");
       element.removeAttribute("data-cache");
     }
@@ -216,6 +231,7 @@ async function lancer() {
   if (force) window.sceneAio = scene;
 
   addEventListener("scroll", relayer, { passive: true });
+  figer();
   addEventListener("resize", surTaille, { passive: true });
   toile.addEventListener("webglcontextlost", arreter);
   mouvementReduit.addEventListener("change", (e) => e.matches && arreter());

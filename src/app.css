@@ -175,6 +175,12 @@
     pointer-events: none;
     transition: opacity 0.35s;
 
+    @media (width >= 56.25rem) {
+      &[style*="--haut-max"] {
+        translate: 0 calc(var(--haut-max) * -0.5 + var(--sortie, 0px));
+      }
+    }
+
     &[data-visible] {
       opacity: 1;
       pointer-events: auto;
