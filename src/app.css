@@ -275,10 +275,12 @@ html.sortie-native {
     position: fixed;
     z-index: 1;
     left: max(1.25rem, 6vw);
-    bottom: 1rem;
+    /* Posé depuis le haut, sur la hauteur d'écran fixe : la barre d'adresse
+       qui se replie ne le fait pas rebondir. */
+    top: calc(100svh - 1rem);
     font-size: 0.875rem;
     color: var(--color-soft);
-    translate: 0 var(--sortie, 0);
+    translate: 0 calc(-100% + var(--sortie, 0px));
   }
 
   @media (width < 56.25rem) {

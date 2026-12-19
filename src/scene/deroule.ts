@@ -29,9 +29,9 @@ export const palier = (i: number) => TOUR[0] + (i + 0.7) * PAS;
 /** Où l'on reprend la page en sortant de la couronne, au toucher. */
 export const APRES_COURONNE = ecrans(4.45);
 /** Les arrêts au doigt avant la couronne : les offres, puis le déclic passé. */
-export const ARRETS_AVANT = [ecrans(0.9), ecrans(1.5), DECLIC[1]] as const;
+export const ARRETS_AVANT = [ecrans(0.45), ecrans(0.9), ecrans(1.2), ecrans(1.5), ecrans(1.75), DECLIC[1]] as const;
 /** Et après : la file à côté du suivi, puis le suivi lu. */
-export const ARRETS_APRES = [APRES_COURONNE, ecrans(5.34)] as const;
+export const ARRETS_APRES = [APRES_COURONNE, ecrans(4.7), ecrans(5), ecrans(5.34), ecrans(5.6)] as const;
 /** La couronne s'ouvre : les objets se mettent en file à côté du suivi. */
 export const FILE: Intervalle = de(4.3, 4.55);
 /** Le cadre du suivi arrive. */
