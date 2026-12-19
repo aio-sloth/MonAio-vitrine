@@ -332,7 +332,8 @@ test.describe("l’Accueil en texte, sans JavaScript", () => {
     const etapes = region(page, "Où en est MonAïo").locator("li", { has: page.getByRole("heading", { level: 3 }) });
     await expect(etapes).toHaveCount(10);
     for (const etape of await etapes.all()) {
-      await expect(etape.locator(".recit > p")).not.toHaveCount(1);
+      // Situation puis ce que fait MonAïo ; « Ce qui manque » vient après son titre.
+      await expect(etape.locator(".recit > p:not(h4 ~ p)")).toHaveCount(2);
       expect(await etape.textContent()).not.toMatch(/besoin|bientôt/i);
     }
   });

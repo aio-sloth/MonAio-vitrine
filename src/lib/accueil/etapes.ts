@@ -53,7 +53,7 @@ export const ETAPES: Etape[] = [
   },
   {
     nom: "Trier les offres et voir pourquoi", etat: "Fonctionne",
-    situation: "On relit plusieurs sites chaque jour, et on croise la même offre deux fois.",
+    situation: "On relit plusieurs sites, et on croise la même offre deux fois.",
     fait: "MonAïo réunit les offres de ses sources, les trie et donne ses raisons, sans les noter. Deux offres reconnues comme semblables tiennent sur une carte.",
     manque: "La lecture des offres à la source, dans les logiciels de recrutement des employeurs, n’a pas encore été essayée.",
     saynete: `<div class="carte pose"><b>Développeuse web (H/F)</b>Atelier Girouette, Lyon<br><span class="puce vient d2">3 des 4 compétences demandées</span></div>
@@ -83,26 +83,26 @@ export const ETAPES: Etape[] = [
   },
   {
     nom: "Être relié à son conseiller", etat: "En cours",
-    situation: "Un candidat accompagné échange avec son conseiller par e-mail ou en rendez-vous, loin de l’outil où il prépare sa recherche.",
+    situation: "On échange avec son conseiller par e-mail ou en rendez-vous, loin de l’outil où l’on prépare sa recherche.",
     fait: "La structure peut déjà inviter son équipe par un lien.",
     manque: "Aucun écran ne relie encore un candidat à son conseiller.",
   },
   {
     nom: "Faire relire son CV par son conseiller", etat: "En cours",
-    situation: "On envoie son CV par e-mail à son conseiller, puis on attend ses remarques, souvent dans un autre fichier.",
+    situation: "On envoie son CV par e-mail à son conseiller, puis on attend ses remarques, dans un autre fichier.",
     fait: "L’envoi et le commentaire ont marché à l’écran, après un rattachement fait hors de l’interface.",
     manque: "Le rattachement n’a pas d’écran, et la copie partagée ne reprend pas encore le CV saisi.",
   },
   {
     nom: "Demander de l’aide à sa structure", etat: "Prévue",
     situation: "Quand une recherche bloque, on écrit à son conseiller par e-mail, ou on attend le prochain rendez-vous.",
-    fait: "MonAïo n’a pas encore cette étape. Elle est prévue : une demande d’aide serait un message écrit depuis MonAïo à son conseiller ou à un autre rôle de la structure.",
+    fait: "Cette étape est prévue : demander de l’aide à sa structure depuis MonAïo.",
     manque: "Rien n’est utilisable.",
   },
   {
     nom: "Une IA pour vous assister, sans vous inventer une vie", etat: "Prévue",
-    situation: "Une IA qui écrit à votre place peut vous prêter une expérience que vous n’avez pas. Alors on la relit avec méfiance, ou on s’en passe.",
-    fait: "MonAïo n’a pas encore d’IA. Elle est prévue pour vous aider à rédiger, sans écrire à votre place.",
+    situation: "On confie un texte à une IA, et elle prête une expérience qu’on n’a pas. Alors on la relit avec méfiance, ou on s’en passe.",
+    fait: "Une IA est prévue pour vous aider à rédiger, sans écrire à votre place.",
     manque: "Rien n’est construit. Le but est une aide qui vous assiste et vous laisse la main.",
   },
 ];
