@@ -7,10 +7,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script lang="ts">
   import { asset } from "$app/paths";
 
-  // Le parcours du suivi, geste par geste. Chaque geste a été fait à l'écran
-  // sur une instance locale (#706). Les captures viennent de cette instance,
+  // Les parcours du suivi et du CV, geste par geste. Chaque geste a été fait
+  // à l'écran sur une instance locale (#706). Les captures viennent de cette instance,
   // avec des données fictives ; aucune ne montre le canal « Annonce ».
-  const GESTES = [
+  const SUIVI = [
     {
       titre: "Ajouter une candidature faite ailleurs",
       texte:
@@ -65,48 +65,125 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       alt: "L’historique d’une candidature : « En entretien » le 19 décembre 2026, puis « Envoyée » le 14 décembre 2026, chacun avec le moment où il a été noté.",
     },
   ] as const;
+
+  const CV = [
+    {
+      titre: "Saisir son CV une fois",
+      texte:
+        "Mon CV réunit votre parcours complet : identité, expériences avec leurs points marquants, formation, compétences. Chaque CV en est tiré.",
+      image: "cv-mon-cv", fichier: "captures/cv-mon-cv.webp",
+      largeur: 700,
+      hauteur: 815,
+      alt: "La page Mon CV, section Expériences : l’expérience « Intégrateur web, Agence Horizon » ouverte, avec ses dates, son entreprise et deux points marquants.",
+    },
+    {
+      titre: "Retoucher le titre et le résumé pour une candidature",
+      texte:
+        "Depuis une candidature préparée, « Adapter mon CV » change le titre visé et le résumé pour elle seule. Le texte de Mon CV reste affiché dessous, avec un lien pour le rétablir.",
+      image: "cv-adapte-textes", fichier: "captures/cv-adapte-textes.webp",
+      largeur: 700,
+      hauteur: 583,
+      alt: "L’écran Adapter mon CV : le titre visé passe de « Intégrateur web » à « Intégrateur web, accessibilité » et le résumé est réécrit. Chaque champ affiche « Modifié », le texte de Mon CV et « Rétablir le texte de mon CV ».",
+    },
+    {
+      titre: "Masquer une expérience",
+      texte: "Une expérience hors sujet se masque d’un interrupteur. Les points marquants se retouchent un par un.",
+      image: "cv-adapte-experiences", fichier: "captures/cv-adapte-experiences.webp",
+      largeur: 700,
+      hauteur: 701,
+      alt: "Deux expériences : « Intégrateur web, Agence Horizon » affichée avec ses deux points marquants, et « Développeur front-end, Imprimerie Vasseur » masquée sur ce CV.",
+    },
+    {
+      titre: "Voir l’aperçu avant d’envoyer",
+      texte: "L’aperçu montre le CV adapté et son nombre de pages. Mon CV n’a pas bougé.",
+      image: "cv-apercu", fichier: "captures/cv-apercu.webp",
+      largeur: 700,
+      hauteur: 740,
+      alt: "L’aperçu du CV adapté, sur une page et une colonne : nom, titre « Intégrateur web, accessibilité », profil réécrit, une seule expérience et les compétences, avec le bouton « Télécharger le CV adapté ».",
+    },
+    {
+      titre: "Garder la version envoyée",
+      texte:
+        "« J’ai candidaté » fige le CV adapté. La fiche de la candidature indique « CV adapté, envoyé le… » et l’ouvre en lecture seule.",
+      image: "cv-fiche", fichier: "captures/cv-fiche.webp",
+      largeur: 700,
+      hauteur: 197,
+      alt: "Sur la fiche de la candidature, la rubrique CV envoyé : « CV adapté, envoyé le 19 déc. 2026 » et le bouton « Voir mon CV envoyé ».",
+    },
+    {
+      titre: "Relire ce qui a changé",
+      texte:
+        "Le CV envoyé se compare à Mon CV d’aujourd’hui : titre, résumé, expériences masquées. Chaque écart propose de le reprendre dans Mon CV.",
+      image: "cv-ecarts", fichier: "captures/cv-ecarts.webp",
+      largeur: 700,
+      hauteur: 552,
+      alt: "La rubrique « Ce que vous avez changé » : le titre et le résumé de Mon CV barrés, le texte envoyé dessous, chacun avec « Reprendre dans Mon CV », puis l’expérience masquée chez Imprimerie Vasseur.",
+    },
+  ] as const;
+
+  const PARCOURS = [
+    {
+      titre: "Suivre ses candidatures",
+      intro: "Celles faites sur un site, par une relation ou en personne tiennent dans le même suivi.",
+      gestes: SUIVI,
+    },
+    {
+      titre: "Adapter son CV à une candidature",
+      intro: "Vous saisissez votre CV une fois, puis vous l’adaptez pour chaque candidature préparée.",
+      gestes: CV,
+    },
+  ] as const;
 </script>
 
 <svelte:head>
   <title>Découvrir l’outil&nbsp;: MonAïo</title>
   <meta
     name="description"
-    content="Le suivi des candidatures de MonAïo, geste par geste, avec des captures sur données fictives."
+    content="Le suivi des candidatures et le CV adapté de MonAïo, geste par geste, avec des captures sur données fictives."
   />
 </svelte:head>
 
 <article class="max-w-3xl py-8">
   <h1 class="text-[clamp(2rem,4vw,3rem)] leading-tight">Découvrir l’outil</h1>
   <p class="mt-4 max-w-2xl text-lg text-soft">
-    Le suivi des candidatures de MonAïo, geste par geste. Les captures viennent d’une instance
+    MonAïo geste par geste : le suivi des candidatures, puis le CV adapté à chacune. Les captures viennent d’une instance
     locale&nbsp;: les postes, les entreprises et les notes sont fictifs.
   </p>
 
-  <ol class="mt-10 flex flex-col gap-14">
-    {#each GESTES as geste, i (geste.image)}
-      <li>
-        <h2 class="text-2xl"><span class="text-soft">{i + 1}.</span> {geste.titre}</h2>
-        <p class="mt-3 max-w-2xl text-soft">{geste.texte}</p>
-        <a
-          href={asset(geste.fichier)}
-          class="mt-5 block w-fit max-w-full rounded-xl focus-visible:outline-offset-4"
-        >
-          <img
-            src={asset(geste.fichier)}
-            alt={geste.alt}
-            width={geste.largeur}
-            height={geste.hauteur}
-            loading="lazy"
-            decoding="async"
-            class="h-auto max-w-full rounded-xl ring-1 ring-white/15"
-          />
-        </a>
-      </li>
-    {/each}
-  </ol>
+  {#each PARCOURS as parcours (parcours.titre)}
+    <section class="mt-14">
+      <h2 class="text-3xl">{parcours.titre}</h2>
+      <p class="mt-3 max-w-2xl text-soft">{parcours.intro}</p>
+      <ol class="mt-8 flex flex-col gap-14">
+        {#each parcours.gestes as geste, i (geste.image)}
+          <li>
+            <h3 class="text-2xl font-extrabold tracking-tight">
+              <span class="text-soft">{i + 1}.</span>
+              {geste.titre}
+            </h3>
+            <p class="mt-3 max-w-2xl text-soft">{geste.texte}</p>
+            <a
+              href={asset(geste.fichier)}
+              class="mt-5 block w-fit max-w-full rounded-xl focus-visible:outline-offset-4"
+            >
+              <img
+                src={asset(geste.fichier)}
+                alt={geste.alt}
+                width={geste.largeur}
+                height={geste.hauteur}
+                loading="lazy"
+                decoding="async"
+                class="h-auto max-w-full rounded-xl ring-1 ring-white/15"
+              />
+            </a>
+          </li>
+        {/each}
+      </ol>
+    </section>
+  {/each}
 
   <section class="mt-16">
-    <h2 class="text-2xl">Pas encore dans le parcours</h2>
+    <h2 class="text-3xl">Pas encore dans le parcours</h2>
     <ul class="mt-4 flex max-w-2xl flex-col gap-3 text-soft">
       <li>
         <b class="text-surface">Prévue.</b> L’entretien dans la page Calendrier et dans son lien
@@ -115,6 +192,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <li>
         <b class="text-surface">Prévue.</b> Un prochain geste libre sur chaque candidature. Seuls un
         entretien, un événement et la relance d’une candidature spontanée sont datés.
+      </li>
+      <li>
+        <b class="text-surface">Prévue.</b> Adapter son CV depuis une offre du feed. Pour l’instant,
+        la candidature se prépare d’abord à la main.
       </li>
     </ul>
   </section>

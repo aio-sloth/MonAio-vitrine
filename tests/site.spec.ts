@@ -21,9 +21,9 @@ const ONGLETS = [
   { nom: "Découvrir l’outil", chemin: "/decouvrir/", titre: "Découvrir l’outil" },
 ];
 // 150 Ko transférés par page, police comprise. « Découvrir l’outil » porte
-// ses captures : 300 Ko en tout, une fois toutes chargées (#743).
+// ses captures : 350 Ko en tout, une fois toutes chargées (#743).
 const BUDGET_PAGE = 150_000;
-const BUDGET_DECOUVRIR = 300_000;
+const BUDGET_DECOUVRIR = 350_000;
 
 // Le point le plus clair du fond Halo, le moins favorable au texte.
 const HALO = "#3a1730";
@@ -594,14 +594,22 @@ test.describe("Découvrir l’outil", () => {
     "Dater un entretien, garder ses notes",
     "Retrouver l’entretien dans « À faire »",
     "Relire l’historique",
+    "Saisir son CV une fois",
+    "Retoucher le titre et le résumé pour une candidature",
+    "Masquer une expérience",
+    "Voir l’aperçu avant d’envoyer",
+    "Garder la version envoyée",
+    "Relire ce qui a changé",
   ];
 
-  test("déroule les gestes du suivi dans l’ordre, sans JavaScript", async ({ browser, baseURL }) => {
+  test("déroule les gestes du suivi puis du CV dans l’ordre, sans JavaScript", async ({ browser, baseURL }) => {
     const contexte = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const page = await contexte.newPage();
     await page.goto("/decouvrir/");
-    const titres = await page.getByRole("heading", { level: 2 }).allInnerTexts();
-    expect(titres.slice(0, GESTES.length).map((t) => t.replace(/^\d+\.\s*/, ""))).toEqual(GESTES);
+    const parcours = await page.getByRole("heading", { level: 2 }).allInnerTexts();
+    expect(parcours.slice(0, 2)).toEqual(["Suivre ses candidatures", "Adapter son CV à une candidature"]);
+    const titres = await page.getByRole("heading", { level: 3 }).allInnerTexts();
+    expect(titres.map((t) => t.replace(/^\d+\.\s*/, ""))).toEqual(GESTES);
     await contexte.close();
   });
 
