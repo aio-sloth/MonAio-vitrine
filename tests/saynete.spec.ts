@@ -32,6 +32,8 @@ async function ouvrir(page: Page, nom: string) {
   await ligne(page, nom).scrollIntoViewIfNeeded();
   await ligne(page, nom).click();
   await expect(fiche(page)).toBeVisible();
+  // La saynète attend la fin du zoom de la fiche.
+  await expect(fiche(page)).toHaveAttribute("data-ouverte", "");
 }
 
 async function pret(page: Page, forcer = false) {
@@ -57,6 +59,15 @@ const finies = (page: Page) =>
 
 test.describe("la saynète du suivi", () => {
   test.beforeEach(async ({ page }) => pret(page));
+
+  test("ne bouge qu’une fois la fiche ouverte", async ({ page }) => {
+    await ligne(page, "Suivre ses candidatures").click();
+    await expect(fiche(page)).toBeVisible();
+    // Pendant le zoom, rien de la saynète ne court.
+    expect(await etats(page)).not.toContain("running");
+    await expect(fiche(page)).toHaveAttribute("data-ouverte", "");
+    expect(await etats(page)).toContain("running");
+  });
 
   test("se joue à l’ouverture, et se dit fictive", async ({ page }) => {
     await ouvrir(page, "Suivre ses candidatures");

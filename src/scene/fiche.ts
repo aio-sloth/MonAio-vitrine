@@ -82,10 +82,13 @@ function ouvrir(li: HTMLElement, depuis: HTMLElement, nom: string, etat: string)
   enFermeture = false;
   dedans.replaceChildren(...contenu(li, nom, etat));
   const petit = depuis.getBoundingClientRect();
+  fiche.removeAttribute("data-ouverte");
   fiche.showModal();
   dedans.scrollTop = 0;
-  if (calme.matches) return;
-  fiche.animate([cadre(petit, 0.35), cadre(fiche.getBoundingClientRect(), 1)], glisse);
+  if (calme.matches) return void fiche.setAttribute("data-ouverte", "");
+  // La saynète attend la fin du zoom pour se jouer.
+  const zoom = fiche.animate([cadre(petit, 0.35), cadre(fiche.getBoundingClientRect(), 1)], glisse);
+  zoom.onfinish = zoom.oncancel = () => fiche.setAttribute("data-ouverte", "");
   dedans.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 180, fill: "backwards" });
 }
 
@@ -125,6 +128,7 @@ function demarrer(fiche: HTMLDialogElement) {
   fiche.addEventListener("close", () => {
     enFermeture = false;
     fiche.removeAttribute("data-ferme");
+    fiche.removeAttribute("data-ouverte");
     ligne?.focus({ preventScroll: true });
   });
   // Échap et le retour d'Android.

@@ -88,6 +88,25 @@
 }
 
 /* Au doigt, un élan s'arrête à chaque objet de la couronne. */
+/* La sortie de la scène suit le défilement lui-même (sans script) : la
+   page avance de la hauteur d'écran, la scène remonte du même pas. */
+@keyframes sortie-scene {
+  to {
+    transform: translateY(calc(var(--ecran) * -1));
+  }
+}
+html.sortie-native {
+  .toile-scene,
+  .texte-scene,
+  .mention-scene,
+  .couronne-scene,
+  .repere-scene {
+    animation: sortie-scene linear both;
+    animation-timeline: scroll(root block);
+    animation-range: var(--course) calc(var(--course) + var(--ecran));
+  }
+}
+
 @media (pointer: coarse) {
   html.avec-scene {
     scroll-snap-type: y mandatory;
@@ -749,6 +768,13 @@ html:has(dialog[open]) :is(header, main > :not(dialog), #contact, #acces, #princ
       transform-origin: 50% 8%;
       animation: balance 2.6s ease-in-out infinite alternate;
     }
+  }
+}
+
+/* Rien ne bouge tant que la fiche n'a pas fini de s'ouvrir. */
+@media (prefers-reduced-motion: no-preference) {
+  html.avec-fiches .fiche:not([data-ouverte]) .scene * {
+    animation-play-state: paused;
   }
 }
 

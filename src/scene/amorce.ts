@@ -5,7 +5,7 @@
 // Le seul script que reçoit tout visiteur de l'Accueil. Le texte et le
 // contact sont déjà lisibles : il décide ensuite si la 3D se charge. Sans
 // elle, la page reste la version en texte, chaque scène à l'état rangé.
-import { APRES_COURONNE, course as mesures, CRANS, ecrans, palier, positionDe, progressionA, TEXTES, type Texte } from "./deroule.js";
+import { APRES_COURONNE, ARRETS_APRES, ARRETS_AVANT, course as mesures, CRANS, ecrans, palier, positionDe, progressionA, TEXTES, type Texte } from "./deroule.js";
 import type { Scene } from "./scene.js";
 
 declare global {
@@ -57,10 +57,19 @@ async function lancer() {
   const progression = () => progressionA(scrollY, ecran);
   const dans = (p: number, nom: Texte) => p >= TEXTES[nom][0] && p < TEXTES[nom][1];
 
+  // Le défilement entraîne lui-même la sortie de la scène, sans passer par le
+  // script, qui la ferait traîner derrière le doigt.
+  const sortieNative = CSS.supports("animation-timeline: scroll()");
+  if (sortieNative) {
+    racine.style.setProperty("--course", `${course()}px`);
+    racine.style.setProperty("--ecran", `${ecran}px`);
+    racine.classList.add("sortie-native");
+  }
+
   function relayer() {
     const p = progression();
     // Au-delà de la course, la scène part avec la page.
-    racine.style.setProperty("--sortie", `${Math.min(0, course() - scrollY)}px`);
+    if (!sortieNative) racine.style.setProperty("--sortie", `${Math.min(0, course() - scrollY)}px`);
     for (const texte of textes) {
       const noms = texte.dataset.texte!.split(" ") as Texte[];
       texte.toggleAttribute("data-visible", noms.some((nom) => dans(p, nom)));
@@ -117,23 +126,28 @@ async function lancer() {
     if (tactile) document.body.append(arret);
     return arret;
   };
-  const libreAvant = creerArret();
   const libreApres = creerArret();
+  // Des arrêts tout le long de la course : avant la couronne (les offres, le
+  // déclic), à chaque objet, puis dans le suivi. Ils retiennent l'élan comme
+  // ceux de la couronne.
   const paliers = Array.from({ length: CRANS }, (_, i) => positionDe(palier(i), ecran));
-  const arrets = [libreAvant, libreApres, ...paliers.map((y) => {
+  const haltes = [
+    0,
+    ...ARRETS_AVANT.map((p) => positionDe(p, ecran)),
+    ...paliers,
+    ...ARRETS_APRES.map((p) => positionDe(p, ecran)),
+  ];
+  const arrets = [libreApres, ...haltes.map((y) => {
     const arret = creerArret();
     arret.style.top = `${y}px`;
     return arret;
   })];
   function placerPlages() {
-    // Jusqu'au premier objet, et dès que le dernier est passé.
-    libreAvant.dataset.plage = libreApres.dataset.plage = "";
-    libreAvant.style.top = "0";
-    libreAvant.style.height = `${positionDe(palier(0), ecran) + screen.height}px`;
-    const apres = positionDe(TEXTES.rangement[0], ecran);
-    libreApres.style.top = `${apres}px`;
+    // Au-delà de la course, la page se lit librement.
+    libreApres.dataset.plage = "";
+    libreApres.style.top = `${total}px`;
     libreApres.style.height = "0";
-    libreApres.style.height = `${document.documentElement.scrollHeight - apres}px`;
+    libreApres.style.height = `${document.documentElement.scrollHeight - total}px`;
   }
   placerPlages();
 
@@ -213,6 +227,7 @@ async function lancer() {
     racine.classList.remove("avec-scene");
     piste.style.removeProperty("height");
     racine.style.removeProperty("--sortie");
+    racine.classList.remove("sortie-native");
     for (const element of [...textes, ...moments]) {
       element.style.removeProperty("--haut-max");
       element.removeAttribute("data-visible");
