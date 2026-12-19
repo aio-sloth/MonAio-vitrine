@@ -89,7 +89,7 @@ export const ETAPES: Etape[] = [
   },
   {
     nom: "Faire relire son CV par son conseiller", etat: "En cours",
-    situation: "On envoie son CV par e-mail à son conseiller, puis on attend ses remarques, dans un autre fichier.",
+    situation: "On envoie son CV par e-mail à son conseiller, puis on attend ses remarques, qui arrivent dans un autre fichier.",
     fait: "L’envoi et le commentaire ont marché à l’écran, après un rattachement fait hors de l’interface.",
     manque: "Le rattachement n’a pas d’écran, et la copie partagée ne reprend pas encore le CV saisi.",
   },
