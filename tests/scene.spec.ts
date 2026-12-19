@@ -385,3 +385,9 @@ test("en mouvement réduit, la page garde sa hauteur", async ({ page }) => {
   }));
   expect(bas.document - bas.pied).toBeLessThanOrEqual(2);
 });
+
+test("avec la 3D, « en développement » reste dit deux fois au plus", async ({ page }) => {
+  await forcer(page);
+  const texte = await page.locator("body").innerText();
+  expect((texte.match(/En développement|en cours de développement/g) ?? []).length).toBeLessThanOrEqual(2);
+});

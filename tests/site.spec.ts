@@ -361,7 +361,7 @@ test.describe("l’Accueil en texte, sans JavaScript", () => {
     expect(donnees).toContain(
       "Les données du candidat ne sont pas vendues, ses données personnelles ne quittent pas l’instance, et la structure ne verra que le statut de recherche qu’elle tiendra et ce que le candidat lui adressera.",
     );
-    expect(donnees).toContain("Ce partage du statut n’est pas encore en place.");
+    expect(donnees).toContain("Ce partage du statut est prévu.");
     await expect(principes).toContainText("Le serveur ne scrape jamais");
     await expect(principes).toContainText("sans open core");
     await expect(
@@ -567,7 +567,7 @@ test.describe("les petits défauts de l’Accueil (#770)", () => {
     }
   });
 
-  test("dit « en développement » deux fois au plus", async ({ page }) => {
+  test("dit « en développement » deux fois au plus, version en texte", async ({ page }) => {
     await page.goto("/");
     const texte = await page.locator("body").innerText();
     expect((texte.match(/En développement|en cours de développement/g) ?? []).length).toBeLessThanOrEqual(2);
